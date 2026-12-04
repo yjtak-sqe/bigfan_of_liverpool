@@ -469,6 +469,7 @@ const ESPN_STAT_KEYS = {
   effectiveTackles: 'tw', totalTackles: 'tkl', interceptions: 'int', totalClearance: 'clr', blockedShots: 'blk', recoveries: 'erec',
   cleanSheet: 'ecs', saves: 'esv', goalsConceded: 'egc', crossesCaught: 'ccl', punches: 'pun', smothers: 'smo', bigChanceSaves: 'bcs',
   penaltyKicksFaced: 'pkf', penaltyKicksSaved: 'pks',
+  totalGoals: 'eg', goalAssists: 'ea', yellowCards: 'eyc', redCards: 'erc',
 };
 function pickEspnStats(j) {
   const o = {};
@@ -478,20 +479,28 @@ function pickEspnStats(j) {
   }
   return Object.keys(o).length ? o : null;
 }
+// 대회별(프리미어리그·챔스·카라바오컵·FA컵) 시즌 누적. types/0 = 그 대회 시즌 전체 합계 (컵은 라운드별로 나뉘어 있어 합계가 필요)
+const STAT_COMPS = () => CFG.competitions.map((c) => c.slug).filter((s) => s !== 'club.friendly');
 async function collectEspnSeasonStats(roster, year, prev) {
-  // 선수 30명 안팎이라 1시간에 한 번만 새로 받고, 그 사이엔 이전 값을 그대로 씀
-  if (prev?.espnAt && Date.now() - new Date(prev.espnAt).getTime() < 55 * 6e4 && prev.espnStats) return { at: prev.espnAt, stats: prev.espnStats, count: Object.keys(prev.espnStats).length };
-  const stats = {};
+  // 선수 30여 명 × 대회 4개라 1시간에 한 번만 새로 받고, 그 사이엔 이전 값을 그대로 씀
+  if (prev?.espnAt && Date.now() - new Date(prev.espnAt).getTime() < 55 * 6e4 && prev.espnComp) return { at: prev.espnAt, comp: prev.espnComp, count: Object.keys(prev.espnComp).length, cached: true };
+  const comp = {}; // athleteId -> { slug: stats }
+  const jobs = roster.flatMap((r) => STAT_COMPS().map((slug) => ({ id: r.id, slug })));
   let fail = 0;
-  await pool(roster, 4, async (r) => {
-    try {
-      const j = await get(`${ESPN_CORE}/leagues/eng.1/seasons/${year}/types/1/athletes/${r.id}/statistics?lang=en&region=us`, { retries: 0, timeout: 12000 });
-      const s = pickEspnStats(j);
-      if (s) stats[r.id] = s;
-    } catch (e) { if (!/HTTP 404/.test(e.message)) fail++; }
+  await pool(jobs, 5, async ({ id, slug }) => {
+    for (const type of [0, 1]) {
+      try {
+        const j = await get(`${ESPN_CORE}/leagues/${slug}/seasons/${year}/types/${type}/athletes/${id}/statistics?lang=en&region=us`, { retries: 0, timeout: 12000 });
+        const s = pickEspnStats(j);
+        if (s && (s.app || s.emin)) (comp[id] ||= {})[slug] = s;
+        return;
+      } catch (e) {
+        if (!/HTTP 404/.test(e.message)) { fail++; return; }
+      }
+    }
   });
-  if (!Object.keys(stats).length && fail) throw new Error(`ESPN 선수 기록 실패 ${fail}건`);
-  return { at: now(), stats, count: Object.keys(stats).length };
+  if (!Object.keys(comp).length && fail) throw new Error(`ESPN 선수 기록 실패 ${fail}건`);
+  return { at: now(), comp, count: Object.keys(comp).length };
 }
 
 async function collectPlayers() {
@@ -542,10 +551,16 @@ async function collectPlayers() {
     }
     if (roster && seasonYear) {
       const es = await track('espn:player-stats', () => collectEspnSeasonStats(roster, seasonYear, prevPlayers));
-      const src = es || (prevPlayers?.espnStats ? { at: prevPlayers.espnAt, stats: prevPlayers.espnStats } : null);
+      const src = es || (prevPlayers?.espnComp ? { at: prevPlayers.espnAt, comp: prevPlayers.espnComp } : null);
       if (src) {
-        out.espnAt = src.at; out.espnStats = src.stats;
-        for (const p of out.players) if (p.espnId && src.stats[p.espnId]) p.es = src.stats[p.espnId];
+        out.espnAt = src.at; out.espnComp = src.comp;
+        out.comps = STAT_COMPS().map((slug) => ({ slug, ko: COMP[slug]?.ko || slug, players: Object.values(src.comp).filter((c) => c[slug]).length })).filter((c) => c.players);
+        for (const p of out.players) {
+          const c = p.espnId && src.comp[p.espnId];
+          if (!c) continue;
+          p.comp = c;               // 대회별 ESPN 기록
+          if (c['eng.1']) p.es = c['eng.1']; // 프리미어리그(FPL과 같이 쓰는 기본값)
+        }
       }
     }
   } else if (roster) {

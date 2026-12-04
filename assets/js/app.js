@@ -315,11 +315,11 @@ function renderStats() {
   const isFpl = state.players.source === 'FPL';
   const hasEspn = P.some((p) => p.es);
   $('#statsDesc').textContent = isFpl
-    ? `프리미어리그 기준 시즌 누적 · FPL(판타지 공식)${hasEspn ? ' + ESPN 세부 기록' : ''} · ${state.players.gw?.name || ''} · 열 제목을 누르면 정렬, 길게 누르거나 올리면 설명`
+    ? `이번 시즌 누적 · 대회와 포지션을 골라 보세요 · 열 제목을 누르면 정렬${hasEspn ? '' : ' · (ESPN 세부 기록 수집 대기 중)'}`
     : 'ESPN 스쿼드 정보 (FPL 연결 실패 시 대체)';
-  if (isFpl) renderSquad(P);
+  if (isFpl) renderSquad(P, state.players.comps || []);
   else {
-    $('#statTabs').innerHTML = ''; $('#statLegend').innerHTML = ''; $('#leaders').innerHTML = '';
+    $('#statTabs').innerHTML = ''; $('#statComps').innerHTML = ''; $('#statLegend').innerHTML = ''; $('#leaders').innerHTML = '';
     $('#playerTable').innerHTML = `<thead><tr><th>선수</th><th>포지션</th><th>번호</th><th>나이</th><th>국적</th></tr></thead><tbody>${P.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.pos ?? '-')}</td><td>${esc(p.jersey ?? '-')}</td><td>${esc(p.age ?? '-')}</td><td>${esc(p.nat ?? '-')}</td></tr>`).join('')}</tbody>`;
   }
   const inj = P.filter((p) => p.news && ['d', 'i', 's'].includes(p.status));

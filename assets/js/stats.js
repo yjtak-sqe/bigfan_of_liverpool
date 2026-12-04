@@ -48,7 +48,7 @@ const C = {
   def90: { k: 'def90', l: '수비 액션/90', d: '90분당 태클 성공+인터셉트+클리어+블록', v: (p) => per90(defActs(p), p.min), f: 'd1' },
   duelPct: { k: 'duelPct', l: '듀얼 승률', d: '공중·지상 경합에서 이긴 비율 (10회 이상)', v: (p) => pct(E(p, 'dw'), E(p, 'duel'), 10), f: 'p' },
   cra: { k: 'cra', l: '크로스 성공', d: '동료에게 정확히 연결된 크로스 수', v: (p) => E(p, 'cra'), f: 'i' },
-  cs: { k: 'cs', l: '클린시트', d: '무실점 경기 (FPL 기준: 60분 이상 뛰고 무실점)', v: (p) => p.cs, f: 'i' },
+  cs: { k: 'cs', l: '클린시트', d: '무실점 경기 (프리미어리그 보기는 FPL 기준: 60분 이상 뛰고 무실점)', v: (p) => p.cs, f: 'i' },
   yc: { k: 'yc', l: '경고', v: (p) => p.yc, f: 'i' },
 };
 
@@ -73,19 +73,19 @@ export const TABS = [
       { k: 'pun', l: '펀칭', v: (p) => E(p, 'pun'), f: 'i' },
       C.yc,
     ],
-    leaders: [['cs', '클린시트'], ['sv', '선방'], ['svPct', '선방률'], ['xgcd', '실점 방어']],
+    leaders: [['cs', '클린시트'], ['sv', '선방'], ['svPct', '선방률'], ['xgcd', '실점 방어'], ['bcs', '빅찬스 선방'], ['passPct', '패스 성공률']],
   },
   {
     id: 'DEF', label: '수비수', icon: '🛡️',
     sort: 'min',
     cols: [...BASE, C.g, C.a, C.cs, C.tw, C.int, C.clr, C.blk, C.rec, C.def90, C.duelPct, C.passPct, C.lbPct, C.cra, C.prgc, C.yc],
-    leaders: [['def90', '수비 액션/90'], ['rec', '볼 회수'], ['duelPct', '듀얼 승률'], ['ga', '공격 포인트']],
+    leaders: [['def90', '수비 액션/90'], ['rec', '볼 회수'], ['duelPct', '듀얼 승률'], ['ga', '공격 포인트'], ['passPct', '패스 성공률']],
   },
   {
     id: 'MID', label: '미드필더', icon: '🎯',
     sort: 'ga90',
     cols: [...BASE, C.g, C.a, C.ga90, C.xg, C.xa, C.kp, C.bcc, C.passPct, C.tba, C.prgc, C.rec, C.tw, C.int, C.duelPct, C.yc],
-    leaders: [['ga', '공격 포인트'], ['kp', '키패스'], ['passPct', '패스 성공률'], ['rec', '볼 회수']],
+    leaders: [['ga', '공격 포인트'], ['kp', '키패스'], ['passPct', '패스 성공률'], ['rec', '볼 회수'], ['bcc', '빅찬스 생성']],
   },
   {
     id: 'FWD', label: '공격수·윙어', icon: '⚽',
@@ -104,7 +104,7 @@ export const TABS = [
       { k: 'off', l: '오프사이드', v: (p) => E(p, 'off'), f: 'i' },
       { k: 'pkg', l: 'PK 골', v: (p) => E(p, 'pkg'), f: 'i' },
     ],
-    leaders: [['g', '골'], ['xg', 'xG'], ['fin', '결정력'], ['sot', '유효슈팅']],
+    leaders: [['g', '골'], ['xg', 'xG'], ['fin', '결정력'], ['sot', '유효슈팅'], ['a', '도움'], ['g90', '골/90'], ['kp', '키패스']],
   },
 ];
 // 리더 카드에서만 쓰는 지표
@@ -114,7 +114,30 @@ const MIN_FOR_RATE = 270;
 const RATE_KEYS = new Set(['svPct', 'xgcd', 'def90', 'duelPct', 'passPct', 'lbPct', 'ga90', 'g90', 'fin', 'sotPct']);
 
 const KEY = 'bfl.statsTab.v1';
-const st = { tab: store.get(KEY, 'MID'), sort: {} };
+const CKEY = 'bfl.statsComp.v1';
+const st = { tab: store.get(KEY, 'MID'), comp: store.get(CKEY, 'all'), sort: {} };
+
+// ---- 대회 보기: 전체 / 프리미어리그 / 챔스 / 카라바오컵 / FA컵
+// 프리미어리그는 FPL(xG·xA·기대 실점 포함) + ESPN, 다른 대회와 '전체'는 ESPN 기록만 (xG 계열 없음)
+const ADD_KEYS = (rows) => [...new Set(rows.flatMap((r) => Object.keys(r || {})))];
+function sumComps(comp) {
+  const list = Object.values(comp || {});
+  if (!list.length) return null;
+  const o = {};
+  for (const k of ADD_KEYS(list)) o[k] = list.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  return o;
+}
+function fromEspn(p, es) {
+  const base = { id: p.id, name: p.name, full: p.full, pos: p.pos, jersey: p.jersey, status: p.status };
+  if (!es) return { ...base, min: 0, es: null };
+  const gk = p.pos === 'GK'; // 클린시트·실점·선방은 골키퍼만 (ESPN은 필드 선수에도 0으로 채워 보내는 경우가 있음)
+  return { ...base, es, min: es.emin ?? 0, g: es.eg ?? null, a: es.ea ?? null, yc: es.eyc ?? null, cs: gk ? es.ecs ?? null : null, gc: gk ? es.egc ?? null : null, sv: gk ? es.esv ?? null : null, ps: gk ? es.pks ?? null : null };
+}
+function viewRows(P, comp) {
+  if (comp === 'eng.1') return P; // FPL + ESPN(프리미어리그)
+  if (comp === 'all') return P.map((p) => fromEspn(p, sumComps(p.comp)));
+  return P.map((p) => fromEspn(p, p.comp?.[comp] || null));
+}
 
 const shown = (c, p) => {
   if (c.t) { const t = c.t(p); if (t != null) return t; }
@@ -129,12 +152,20 @@ const nameCell = (p) => {
   return `<span class="av">${esc(p.jersey ?? p.name?.[0] ?? '')}</span><span class="pn">${esc(ko)}${sub}</span>${p.status && p.status !== 'a' ? ' <span title="결장/불확실">🩹</span>' : ''}`;
 };
 
-export function renderSquad(P) {
+export function renderSquad(Pall, comps = []) {
+  // 대회 선택 칩 (기록이 있는 대회만)
+  const opts = [{ slug: 'all', ko: '전체 대회' }, { slug: 'eng.1', ko: '프리미어리그' }, ...comps.filter((c) => c.slug !== 'eng.1')];
+  if (!opts.some((o) => o.slug === st.comp)) st.comp = 'all';
+  $('#statComps').innerHTML = opts.map((o) => `<button class="chip ${o.slug === st.comp ? 'on' : ''}" data-scomp="${o.slug}">${esc(o.ko)}</button>`).join('');
+  const P = viewRows(Pall, st.comp);
+
   const tab = TABS.find((t) => t.id === st.tab) || TABS[2];
-  $('#statTabs').innerHTML = TABS.map((t) => `<button class="chip ${t.id === tab.id ? 'on' : ''}" data-stab="${t.id}">${t.icon} ${t.label}<span class="n">${P.filter((p) => p.pos === t.id).length}</span></button>`).join('');
+  $('#statTabs').innerHTML = TABS.map((t) => `<button class="chip ${t.id === tab.id ? 'on' : ''}" data-stab="${t.id}">${t.icon} ${t.label}<span class="n">${P.filter((p) => p.pos === t.id && p.min).length}</span></button>`).join('');
   const rows = P.filter((p) => p.pos === tab.id);
+  // 이 대회 보기에서 값이 하나도 없는 열은 숨김 (예: 챔스에는 xG 없음)
+  const cols = tab.cols.filter((c) => c.k === 'min' || rows.some((p) => p.min && c.v(p) != null));
   const sort = st.sort[tab.id] || { k: tab.sort, dir: -1 };
-  const col = tab.cols.find((c) => c.k === sort.k) || tab.cols[1];
+  const col = cols.find((c) => c.k === sort.k) || cols.find((c) => c.k === 'min');
   // 뛴 선수 먼저, 그 안에서 선택한 지표 순 (값 없는 선수는 아래로)
   rows.sort((a, b) => {
     if (!!a.min !== !!b.min) return a.min ? -1 : 1;
@@ -144,28 +175,36 @@ export function renderSquad(P) {
     return (x - y) * sort.dir;
   });
 
-  // 리더 카드
-  const all = { ...Object.fromEntries(tab.cols.map((c) => [c.k, c])), ...EXTRA };
-  $('#leaders').innerHTML = tab.leaders.map(([k, label]) => {
+  // 리더 카드: 이 보기에서 값이 있는 지표 중 앞의 4개
+  const all = { ...Object.fromEntries(cols.map((c) => [c.k, c])), ...EXTRA };
+  const minFor = st.comp === 'eng.1' || st.comp === 'all' ? MIN_FOR_RATE : 90;
+  const cards = [];
+  for (const [k, label] of tab.leaders) {
     const c = all[k];
-    const pool = rows.filter((p) => c.v(p) != null && (!RATE_KEYS.has(k) || p.min >= MIN_FOR_RATE));
+    if (!c || cards.length >= 4) continue;
+    const pool = rows.filter((p) => p.min && c.v(p) != null && c.v(p) !== 0 && (!RATE_KEYS.has(k) || p.min >= minFor));
     const best = pool.sort((a, b) => c.v(b) - c.v(a))[0];
-    if (!best) return `<div class="leader"><div class="lb">${esc(label)}</div><div class="vv">-</div><div class="nm">기록 대기</div></div>`;
-    return `<div class="leader"><div class="lb">${esc(label)}</div><div class="vv">${esc(shown(c, best))}</div><div class="nm">${esc(koName(best))}</div><div class="jersey">${esc(best.jersey ?? '')}</div></div>`;
-  }).join('');
+    if (best) cards.push(`<div class="leader"><div class="lb">${esc(label)}</div><div class="vv">${esc(shown(c, best))}</div><div class="nm">${esc(koName(best))}</div><div class="jersey">${esc(best.jersey ?? '')}</div></div>`);
+  }
+  $('#leaders').innerHTML = cards.join('') || '<div class="empty">이 대회에서 이 포지션 기록이 아직 없어요.</div>';
 
   // 표
-  $('#playerTable').innerHTML = `<thead><tr><th class="name-col">선수</th>${tab.cols.map((c) => `<th data-sort="${c.k}" class="num ${c.k === col.k ? 'sorted' : ''}" ${c.d ? `title="${esc(c.d)}"` : ''}>${esc(c.l)}${c.k === col.k ? (sort.dir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map((p) => `<tr class="${p.min ? '' : 'dim'}"><td class="name-col">${nameCell(p)}</td>${tab.cols.map((c) => `<td class="num ${c.k === col.k ? 'sorted' : ''}">${esc(shown(c, p))}</td>`).join('')}</tr>`).join('') || `<tr><td class="empty" colspan="${tab.cols.length + 1}">이 포지션 선수 데이터가 없어요.</td></tr>`}</tbody>`;
+  $('#playerTable').innerHTML = `<thead><tr><th class="name-col">선수</th>${cols.map((c) => `<th data-sort="${c.k}" class="num ${c.k === col.k ? 'sorted' : ''}" ${c.d ? `title="${esc(c.d)}"` : ''}>${esc(c.l)}${c.k === col.k ? (sort.dir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map((p) => `<tr class="${p.min ? '' : 'dim'}"><td class="name-col">${nameCell(p)}</td>${cols.map((c) => `<td class="num ${c.k === col.k ? 'sorted' : ''}">${esc(shown(c, p))}</td>`).join('')}</tr>`).join('') || `<tr><td class="empty" colspan="${cols.length + 1}">이 포지션 선수 데이터가 없어요.</td></tr>`}</tbody>`;
 
-  // 용어 풀이
-  $('#statLegend').innerHTML = `<b>${tab.icon} ${tab.label} 지표 풀이</b>${tab.cols.filter((c) => c.d).map((c) => `<span><em>${esc(c.l)}</em> ${esc(c.d)}</span>`).join('')}<span><em>-</em> 기록이 없거나 표본이 너무 적음 · 비율 지표 1위 카드는 ${MIN_FOR_RATE}분 이상 뛴 선수만</span>`;
+  // 용어 풀이 + 데이터 출처
+  const srcNote = st.comp === 'eng.1'
+    ? '프리미어리그: FPL(판타지 공식) + ESPN 세부 기록'
+    : `${st.comp === 'all' ? '전체 대회 합계' : esc(opts.find((o) => o.slug === st.comp)?.ko || '')}: ESPN 기록 기준 · xG·xA·기대 실점은 FPL이 프리미어리그만 제공해서 '프리미어리그'에서만 보여요`;
+  $('#statLegend').innerHTML = `<b>${tab.icon} ${tab.label} 지표 풀이</b>${cols.filter((c) => c.d).map((c) => `<span><em>${esc(c.l)}</em> ${esc(c.d)}</span>`).join('')}<span><em>-</em> 기록이 없거나 표본이 너무 적음 · 비율 지표 1위 카드는 ${minFor}분 이상 뛴 선수만</span><span><em>출처</em> ${srcNote}</span>`;
 }
 
 export function bindSquad(rerender) {
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-stab]');
     if (t) { st.tab = t.dataset.stab; store.set(KEY, st.tab); rerender(); return; }
+    const c = e.target.closest('[data-scomp]');
+    if (c) { st.comp = c.dataset.scomp; store.set(CKEY, st.comp); rerender(); return; }
     const th = e.target.closest('#playerTable th[data-sort]');
     if (th) {
       const k = th.dataset.sort; const cur = st.sort[st.tab] || { k: (TABS.find((x) => x.id === st.tab) || {}).sort, dir: -1 };
