@@ -585,7 +585,15 @@ async function writeLive(matches) {
 
 async function writeMeta() {
   const prev = await readJSON(path.join(OUT, 'meta.json'), {});
-  await writeJSON('meta.json', { updated: now(), version: 1, health: { ...(prev.health || {}), ...health } });
+  const merged = { ...(prev.health || {}), ...health };
+  // 설정에서 뺀 피드, 1주일 넘게 갱신 안 된 경기 상세 항목은 수집 상태 목록에서 제거
+  const liveFeeds = new Set(CFG.feeds.filter((f) => f.enabled !== false).map((f) => `feed:${f.id}`));
+  const weekAgo = Date.now() - 7 * 864e5;
+  for (const k of Object.keys(merged)) {
+    if (k.startsWith('feed:') && !liveFeeds.has(k)) delete merged[k];
+    else if (k.startsWith('espn:summary:') && new Date(merged[k].at).getTime() < weekAgo) delete merged[k];
+  }
+  await writeJSON('meta.json', { updated: now(), version: 1, health: merged });
 }
 
 function publish(msg) {

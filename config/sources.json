@@ -49,10 +49,9 @@
     { "id": "yt-redmen", "name": "The Redmen TV", "type": "youtube", "handle": "@TheRedmenTV", "search": "The Redmen TV", "lang": "en", "tier": "fan", "kind": "video" },
     { "id": "yt-tifo", "name": "Tifo Football", "type": "youtube", "search": "Tifo Football", "lang": "en", "tier": "t2", "kind": "analysis", "filter": true },
     { "id": "yt-sky", "name": "Sky Sports Premier League", "type": "youtube", "search": "Sky Sports Premier League", "lang": "en", "tier": "t2", "kind": "pundit", "filter": true },
-    { "id": "yt-saechuk", "name": "새벽의 축구 전문가", "type": "youtube", "search": "새벽의 축구 전문가", "lang": "ko", "tier": "kr", "kind": "video", "filter": true },
     { "id": "yt-esta", "name": "이스타TV", "type": "youtube", "search": "이스타TV", "lang": "ko", "tier": "kr", "kind": "video", "filter": true },
-    { "id": "yt-kimjinjja", "name": "김진짜", "type": "youtube", "search": "김진짜 축구", "lang": "ko", "tier": "kr", "kind": "video", "filter": true },
-    { "id": "yt-dalsu", "name": "달수네라이브", "type": "youtube", "search": "달수네라이브", "lang": "ko", "tier": "kr", "kind": "video", "filter": true },
+    { "id": "yt-chukjjikmuk", "name": "축찍먹", "type": "youtube", "handle": "@축찍먹", "search": "축찍먹", "lang": "ko", "tier": "kr", "kind": "video", "filter": true },
+    { "id": "yt-lfcbigclub", "name": "리버풀빅클럽이야", "type": "youtube", "handle": "@Life4_Kop", "search": "리버풀빅클럽이야", "lang": "ko", "tier": "kr", "kind": "video" },
     { "id": "yt-coupang", "name": "쿠팡플레이 스포츠", "type": "youtube", "search": "쿠팡플레이 스포츠", "lang": "ko", "tier": "kr", "kind": "video", "filter": true }
   ],
   "people": [
@@ -102,10 +101,9 @@
         { "name": "네이버 스포츠 해외축구", "url": "https://sports.news.naver.com/wfootball/index", "desc": "국내 언론 해외축구 기사 모음", "tier": "kr" },
         { "name": "다음 스포츠 해외축구", "url": "https://sports.daum.net/worldsoccer", "desc": "국내 기사·순위", "tier": "kr" },
         { "name": "에펨코리아 해외축구", "url": "https://www.fmkorea.com/football_world", "desc": "국내 해축 커뮤니티 여론", "tier": "community" },
-        { "name": "새벽의 축구 전문가 (YouTube)", "url": "https://www.youtube.com/results?search_query=%EC%83%88%EB%B2%BD%EC%9D%98+%EC%B6%95%EA%B5%AC+%EC%A0%84%EB%AC%B8%EA%B0%80", "desc": "해외 기사 인용이 풍부한 경기 리뷰", "tier": "kr" },
         { "name": "이스타TV (YouTube)", "url": "https://www.youtube.com/results?search_query=%EC%9D%B4%EC%8A%A4%ED%83%80TV", "desc": "해외축구 소식·이적 이슈", "tier": "kr" },
-        { "name": "김진짜 (YouTube)", "url": "https://www.youtube.com/results?search_query=%EA%B9%80%EC%A7%84%EC%A7%9C", "desc": "차분한 경기 해설·리뷰", "tier": "kr" },
-        { "name": "달수네라이브 (YouTube)", "url": "https://www.youtube.com/results?search_query=%EB%8B%AC%EC%88%98%EB%84%A4%EB%9D%BC%EC%9D%B4%EB%B8%8C", "desc": "박문성 해설위원 채널", "tier": "kr" }
+        { "name": "축찍먹 (YouTube)", "url": "https://www.youtube.com/@%EC%B6%95%EC%B0%8D%EB%A8%B9", "desc": "일반인의 시선으로 보는 축구 채널 (KFA C급 지도자)", "tier": "kr" },
+        { "name": "리버풀빅클럽이야 (YouTube)", "url": "https://www.youtube.com/@Life4_Kop", "desc": "리버풀 전문 국내 팬 채널", "tier": "kr" }
       ]
     }
   ]
