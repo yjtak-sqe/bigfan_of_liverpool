@@ -4,7 +4,8 @@ name: Collect Liverpool data
 # 경기 시작 30분 전부터 종료 후까지는 같은 작업 안에서 90초 간격 '라이브 모드'로 전환합니다.
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # 정각·15분 단위는 GitHub 서버가 붐벼 예약 실행이 밀리거나 빠지기 쉬워 7분 어긋나게 설정
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       live_minutes:
