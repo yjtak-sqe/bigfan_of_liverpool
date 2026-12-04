@@ -458,7 +458,7 @@ async function collectPlayers() {
     if (!team) throw new Error('team not found');
     const POS = { 1: 'GK', 2: 'DEF', 3: 'MID', 4: 'FWD' };
     const gw = (j.events || []).find((e) => e.is_current) || null;
-    const players = (j.elements || []).filter((e) => e.team === team.id).map((e) => ({
+    const players = (j.elements || []).filter((e) => e.team === team.id && !/has joined|permanently/i.test(e.news || '')).map((e) => ({
       id: e.id, name: e.web_name, full: `${e.first_name} ${e.second_name}`, pos: POS[e.element_type] || '?',
       min: e.minutes, starts: e.starts, g: e.goals_scored, a: e.assists, xg: num(e.expected_goals), xa: num(e.expected_assists), xgi: num(e.expected_goal_involvements),
       cs: e.clean_sheets, gc: e.goals_conceded, sv: e.saves, yc: e.yellow_cards, rc: e.red_cards, bonus: e.bonus, pts: e.total_points,
@@ -472,7 +472,9 @@ async function collectPlayers() {
     out.gw = fpl.gw;
     out.players = fpl.players;
     if (roster) for (const p of out.players) {
-      const r = roster.find((x) => fold(x.last || x.name).toLowerCase() === fold(p.name).toLowerCase() || fold(x.name).toLowerCase().includes(fold(p.name).toLowerCase()));
+      const keys = [p.name.replace(/^[A-Z]\./, ''), p.full.split(' ').slice(-1)[0], p.full].map((k) => fold(k).toLowerCase());
+      const r = roster.find((x) => keys.includes(fold(x.last || '').toLowerCase()))
+        || roster.find((x) => keys.some((k) => k.length > 3 && fold(x.name).toLowerCase().includes(k)));
       if (r) { p.jersey = r.jersey; p.age = r.age; p.nat = r.nat; }
     }
   } else if (roster) {
@@ -498,21 +500,30 @@ function oppRegex(opp) {
   return new RegExp(parts.join('|'), 'i');
 }
 function playerMatchers(players, lineup) {
-  const list = new Map();
-  const add = (key, re) => { if (key && !list.has(key)) list.set(key, re); };
+  // 선수 이름 → 정규식. 다른 선수의 '이름(first name)'과 겹치는 성은 뒤에 그 선수 성이 오면 제외
+  // 예) Conor Bradley 의 'Bradley' 는 'Bradley Barcola' 에서 세지 않음
+  const people = [];
   for (const p of lineup || []) {
-    const last = p.last || (p.name || '').split(' ').slice(-1)[0];
-    if (!last || last.length < 3) continue;
-    const koEntry = Object.entries(TAC.playersKo || {}).find(([en]) => fold(en).toLowerCase() === fold(last).toLowerCase() || fold(p.name).toLowerCase().includes(fold(en).toLowerCase()));
-    add(p.name, new RegExp(`\\b${escapeRe(fold(last))}\\b${koEntry ? '|' + koEntry[1] : ''}`, 'i'));
+    const parts = (p.name || '').split(' ');
+    people.push({ key: p.name, first: parts.length > 1 ? parts[0] : null, last: p.last || parts.slice(-1)[0] });
   }
   for (const p of players || []) {
-    if (!p.name || p.name.length < 3) continue;
-    const koEntry = TAC.playersKo?.[p.name];
-    add(p.full || p.name, new RegExp(`\\b${escapeRe(fold(p.name))}\\b${koEntry ? '|' + koEntry : ''}`, 'i'));
+    if (people.some((q) => q.key === (p.full || p.name) || fold(q.last).toLowerCase() === fold(String(p.name).replace(/^[A-Z]\./, '')).toLowerCase())) continue;
+    const parts = String(p.full || '').split(' ');
+    people.push({ key: p.full || p.name, first: parts.length > 1 ? parts[0] : null, last: String(p.name).replace(/^[A-Z]\./, '') });
+  }
+  const list = new Map();
+  for (const p of people) {
+    if (!p.last || p.last.length < 3 || list.has(p.key)) continue;
+    const L = fold(p.last);
+    const clash = people.filter((q) => q !== p && q.first && fold(q.first).toLowerCase() === L.toLowerCase()).map((q) => escapeRe(fold(q.last)));
+    const guard = clash.length ? `(?!\\s+(?:${clash.join('|')}))` : '';
+    const koEntry = Object.entries(TAC.playersKo || {}).find(([en]) => fold(en).toLowerCase() === L.toLowerCase());
+    list.set(p.key, new RegExp(`\\b${escapeRe(L)}\\b${guard}${koEntry ? '|' + koEntry[1] : ''}`, 'i'));
   }
   return list;
 }
+const LFC_FEEDS = new Set(['bbc-lfc', 'guardian-lfc', 'echo-lfc', 'sky-lfc', 'tia', 'lfc-official', 'yt-lfc', 'yt-taw', 'yt-redmen']);
 async function buildReactions(news, matches, players) {
   const finished = matches.filter((m) => m.status.completed).slice(-12);
   const topics = TAC.topics.map((t) => ({ ...t, rx: new RegExp(t.re, 'i') }));
@@ -528,7 +539,9 @@ async function buildReactions(news, matches, players) {
     const items = news.filter((n) => {
       const t = new Date(n.published).getTime();
       if (t < from || t > to) return false;
-      return orx.test(fold(`${n.title} ${n.summary}`));
+      const s = fold(`${n.title} ${n.summary}`);
+      if (!orx.test(s)) return false;
+      return LFC_FEEDS.has(n.feed) || RELEVANCE.test(s);
     });
     const buckets = { ratings: [], press: [], pundit: [], analysis: [], report: [], video: [], korean: [], fans: [] };
     const topicHits = Object.fromEntries(topics.map((t) => [t.key, 0]));

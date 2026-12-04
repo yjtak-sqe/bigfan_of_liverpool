@@ -281,7 +281,7 @@ function renderStats() {
   const rows = [...P].sort((a, b) => { const x = a[ui.sortKey], y = b[ui.sortKey]; return (typeof x === 'string' ? String(x).localeCompare(y) : (x ?? -1) - (y ?? -1)) * ui.sortDir; });
   $('#playerTable').innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th data-sort="${k}" class="${typeof P[0][k] === 'number' ? 'num' : ''} ${ui.sortKey === k ? 'sorted' : ''}">${l}${ui.sortKey === k ? (ui.sortDir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('')}</tr></thead>
     <tbody>${rows.map((p) => `<tr>${cols.map(([k]) => k === 'name' ? `<td><span class="av">${esc(p.jersey ?? p.name?.[0] ?? '')}</span>${esc(p.name)}${p.status && p.status !== 'a' ? ' <span title="결장/불확실">🩹</span>' : ''}</td>` : `<td class="${typeof p[k] === 'number' ? 'num' : ''}">${esc(['xg', 'xa', 'xgi'].includes(k) && p[k] != null ? Number(p[k]).toFixed(2) : k === 'form' && p[k] != null ? Number(p[k]).toFixed(1) : p[k] ?? '-')}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  const inj = P.filter((p) => p.news);
+  const inj = P.filter((p) => p.news && ['d', 'i', 's'].includes(p.status));
   $('#injuries').innerHTML = inj.length ? inj.map((p) => `<div class="i ${p.status === 'i' || p.status === 's' || p.chance === 0 ? 'out' : ''}"><b>${esc(p.name)} ${p.chance != null ? `<span class="note">· 다음 경기 출전 가능성 ${p.chance}%</span>` : ''}</b>${esc(p.news)}<br/><span class="note">${p.newsAt ? timeAgo(p.newsAt) + ' 업데이트' : ''}</span></div>`).join('') : '<div class="empty">보고된 부상·결장 정보가 없어요. 🙌</div>';
 }
 

@@ -42,7 +42,7 @@
     { "id": "ins-reddy", "name": "Melissa Reddy (Sky Sports News)", "type": "gnews", "q": "\"Melissa Reddy\" Liverpool when:10d", "lang": "en", "tier": "t2", "kind": "insider", "person": "reddy" },
     { "id": "pundits", "name": "전문가·해설위원 코멘트", "type": "gnews", "q": "Liverpool (Carragher OR Neville OR Keane OR Shearer OR \"Micah Richards\" OR Souness OR Lineker) when:4d", "lang": "en", "tier": "t3", "kind": "pundit" },
 
-    { "id": "reddit-lfc", "name": "r/LiverpoolFC", "type": "rss", "url": "https://www.reddit.com/r/LiverpoolFC/.rss", "lang": "en", "tier": "community", "kind": "community" },
+    { "id": "reddit-lfc", "enabled": false, "_why": "GitHub Actions IP를 Reddit이 차단(429). 집/개인 서버에서 돌리면 켜도 됨", "name": "r/LiverpoolFC", "type": "rss", "url": "https://www.reddit.com/r/LiverpoolFC/.rss", "lang": "en", "tier": "community", "kind": "community" },
 
     { "id": "yt-lfc", "name": "Liverpool FC (YouTube)", "type": "youtube", "handle": "@LiverpoolFC", "search": "Liverpool FC official", "lang": "en", "tier": "official", "kind": "video" },
     { "id": "yt-taw", "name": "The Anfield Wrap", "type": "youtube", "handle": "@TheAnfieldWrap", "search": "The Anfield Wrap", "lang": "en", "tier": "fan", "kind": "video" },
