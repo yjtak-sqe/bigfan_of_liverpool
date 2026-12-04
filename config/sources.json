@@ -65,6 +65,15 @@
     { "id": "bascombe", "name": "Chris Bascombe", "ko": "크리스 배스컴", "outlet": "The Telegraph", "tier": "t2", "beat": "칼럼·오피니언 중심, 구단 철학과 의사결정 비평" },
     { "id": "steele", "name": "Lewis Steele", "ko": "루이스 스틸", "outlet": "Daily Mail", "tier": "t3", "beat": "리버풀 담당. 단독 보도도 있지만 교차 확인 권장" }
   ],
+  "naverCafe": {
+    "_note": "네이버 검색 API(카페글) 결과를 가공 없이 별도 칸에 표시. 이 데이터는 분석·브리핑에 쓰지 않음 (검색 API 특약)",
+    "id": "lfckorea",
+    "name": "리버풀 팬카페 (lfckorea)",
+    "url": "https://cafe.naver.com/lfckorea",
+    "queries": ["리버풀", "이라올라", "안필드", "비르츠", "이삭", "소보슬라이", "에키티케", "반다이크"],
+    "pages": { "리버풀": 3 },
+    "max": 30
+  },
   "directory": [
     {
       "group": "공식·데이터",
@@ -102,6 +111,7 @@
         { "name": "다음 스포츠 해외축구", "url": "https://sports.daum.net/worldsoccer", "desc": "국내 기사·순위", "tier": "kr" },
         { "name": "에펨코리아 해외축구", "url": "https://www.fmkorea.com/football_world", "desc": "국내 해축 커뮤니티 여론", "tier": "community" },
         { "name": "이스타TV (YouTube)", "url": "https://www.youtube.com/results?search_query=%EC%9D%B4%EC%8A%A4%ED%83%80TV", "desc": "해외축구 소식·이적 이슈", "tier": "kr" },
+        { "name": "리버풀 팬카페 lfckorea (네이버 카페)", "url": "https://cafe.naver.com/lfckorea", "desc": "국내 리버풀 팬 커뮤니티 · 최신 공개글은 뉴스 섹션 아래에", "tier": "kr" },
         { "name": "축찍먹 (YouTube)", "url": "https://www.youtube.com/@%EC%B6%95%EC%B0%8D%EB%A8%B9", "desc": "일반인의 시선으로 보는 축구 채널 (KFA C급 지도자)", "tier": "kr" },
         { "name": "리버풀빅클럽이야 (YouTube)", "url": "https://www.youtube.com/@Life4_Kop", "desc": "리버풀 전문 국내 팬 채널", "tier": "kr" }
       ]

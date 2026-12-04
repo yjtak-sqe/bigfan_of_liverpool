@@ -8,6 +8,7 @@
 - `config/sources.json` — 피드·기자 티어·디렉토리
 - `content/briefing.json` — Claude가 직접 쓰는 브리핑 (사람이 읽는 요약)
 - `content/tactics.json` — 싱크로율 키워드, 용어 사전, 선수/상대팀 한글 표기
+- `scripts/naver-cafe.mjs` — 네이버 카페(lfckorea) 최신 공개글. NAVER API HUB 검색 API 결과를 data 브랜치 `cafe.json` 에 그대로 저장 (시크릿 `NAVER_API_HUB_CLIENT_ID`·`NAVER_API_HUB_CLIENT_SECRET`)
 - `scripts/translate.mjs` — 영어 제목·요약 자동 번역 (Microsoft Translator F0, 시크릿 `MS_TRANSLATOR_KEY`·`MS_TRANSLATOR_REGION`). 캐시는 data 브랜치 `translations.json`
 
 ## 브리핑 업데이트 요청을 받으면
@@ -22,4 +23,5 @@
 ## 주의
 - 구단 엠블럼/리버버드 로고, 선수 사진은 넣지 않는다 (직접 만든 `assets/img/emblem.svg` 사용).
 - The Sun 은 `blockedPublishers` 로 제외 유지.
+- `cafe.json`(네이버 검색 API 결과)은 화면 표시 전용. 네이버 검색 API 약관상 브리핑·요약·분석·번역에 쓰지 말고, 다른 콘텐츠와 섞지 말 것. 카페 '팬 여론'은 사용자가 직접 공유한 캡처·글로만 정리하고 원문·닉네임은 옮기지 않는다.
 - 수집 스크립트 수정 후에는 `node --check scripts/collect.mjs` 로 확인.

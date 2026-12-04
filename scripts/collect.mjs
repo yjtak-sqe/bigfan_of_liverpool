@@ -7,6 +7,7 @@
 //  - 선수 스탯·부상: FPL 공식 API
 //  - 경기 후 반응: 뉴스에서 경기별로 자동 매칭 + 키워드/선수 언급 집계
 //  - 자동 번역: 영어 제목·요약 → 한국어 (Microsoft Translator, 키가 있을 때만 · scripts/translate.mjs)
+//  - 네이버 카페 최신 공개글: 네이버 검색 API 결과를 그대로 cafe.json 에 (분석에는 쓰지 않음 · scripts/naver-cafe.mjs)
 //  사용법: node scripts/collect.mjs --out <dir> [--only news,matches,...] [--live-loop]
 // =====================================================================
 import fs from 'node:fs/promises';
@@ -16,6 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { XMLParser } from 'fast-xml-parser';
 import { translateNews } from './translate.mjs';
+import { collectNaverCafe } from './naver-cafe.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -631,6 +633,15 @@ async function fullRun() {
   let news = (await readJSON(path.join(OUT, 'news.json'), { items: [] })).items;
   if (want('news')) news = (await collectNews()) || news;
   await buildReactions(news, matches, players);
+  if (want('cafe') && CFG.naverCafe) {
+    const t0 = Date.now();
+    try {
+      const r = await collectNaverCafe(CFG.naverCafe, OUT);
+      if (r) health['naver:cafe'] = { ...r, ms: Date.now() - t0, at: now() };
+    } catch (e) {
+      health['naver:cafe'] = { ok: false, error: String(e.message || e).slice(0, 160), ms: Date.now() - t0, at: now() };
+    }
+  }
   await writeMeta();
   return matches;
 }

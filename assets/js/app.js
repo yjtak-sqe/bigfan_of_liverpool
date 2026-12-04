@@ -289,6 +289,24 @@ function newsCard(n) {
     ${tSummary(n) ? `<p>${esc(tSummary(n))}</p>` : ''}${kinds || fb ? `<div>${kinds}${fb}</div>` : ''}${origToggle(n, { summary: true })}</article>`;
 }
 
+// ------------------------------------------------------------------ naver cafe (검색 API 결과를 그대로 표시)
+function renderCafe() {
+  if (!$('#cafeList')) return;
+  const c = state.cafe;
+  const cafe = { ...(state.sources?.naverCafe || {}), ...(c?.cafe || {}) };
+  $('#cafeTitle').textContent = `${cafe.name || '네이버 카페'} · 최신 공개글`;
+  if (cafe.url) $('#cafeLink').href = cafe.url;
+  const items = c?.items || [];
+  $('#cafeList').innerHTML = !c?.enabled
+    ? '<li class="empty">네이버 검색 API 키를 넣으면 이 카페의 최신 공개글이 15분마다 여기에 표시돼요.</li>'
+    : items.length
+      ? items.slice(0, ui.cafeAll ? items.length : 8).map((it) => `<li><a href="${esc(it.link)}" target="_blank" rel="noopener"><b>${esc(it.title)}</b>${it.description ? `<span>${esc(it.description)}</span>` : ''}</a></li>`).join('')
+        + (items.length > 8 && !ui.cafeAll ? `<li class="empty"><button class="btn" id="cafeMore">${items.length - 8}개 더 보기</button></li>` : '')
+      : '<li class="empty">검색에 노출된 최근 공개글이 아직 없어요.</li>';
+  $('#cafeMore')?.addEventListener('click', () => { ui.cafeAll = true; renderCafe(); });
+  $('#cafeNote').innerHTML = `출처: 네이버 검색(카페글) 결과를 그대로 보여줘요 · 글을 누르면 카페 원문으로 이동 · 회원 전용 글은 나오지 않아요${c?.updated ? ` · 업데이트 ${timeAgo(c.updated)}` : ''}`;
+}
+
 // ------------------------------------------------------------------ stats
 function renderStats() {
   const P = state.players?.players || [];
@@ -336,7 +354,7 @@ function renderSources() {
   }).join('');
   $('#directory').innerHTML = S.directory.map((g) => `<div class="dir-group"><h3>${esc(g.group)}</h3><div class="dir">${g.items.map((i) => `<a href="${esc(i.url)}" target="_blank" rel="noopener"><b>${esc(i.name)} ${tierBadge(i.tier)}</b><span>${esc(i.desc)}</span></a>`).join('')}</div></div>`).join('');
   const H = state.meta?.health || {};
-  const feedName = { ...Object.fromEntries(S.feeds.map((f) => [`feed:${f.id}`, f.name])), 'translate:microsoft': '🌐 자동 번역 (Microsoft)' };
+  const feedName = { ...Object.fromEntries(S.feeds.map((f) => [`feed:${f.id}`, f.name])), 'translate:microsoft': '🌐 자동 번역 (Microsoft)', 'naver:cafe': '☕ 네이버 카페 공개글' };
   const rows = Object.entries(H).sort(([a], [b]) => a.localeCompare(b));
   $('#health').innerHTML = rows.length ? `<thead><tr><th>소스</th><th>상태</th><th class="num">수집</th><th>마지막 시도</th></tr></thead><tbody>${rows.map(([k, v]) => `<tr><td>${esc(feedName[k] || k)}</td><td><span class="dot ${v.ok ? (v.warn ? 'warn' : 'ok') : 'bad'}"></span>${v.ok ? (v.note ? esc(v.note) : '정상') : esc(v.error || '실패')}</td><td class="num">${v.count ?? '-'}</td><td>${v.at ? timeAgo(v.at) : '-'}</td></tr>`).join('')}</tbody>`
     : '<tr><td class="empty">첫 수집 후 각 소스의 상태가 표시돼요.</td></tr>';
@@ -386,7 +404,7 @@ const boot = createBootroom({ getState: () => state, loadDetail, openMatch });
 let kop;
 
 function renderAll() {
-  renderScoreboard(); renderTicker(); renderBriefing(); renderMatches(); renderNews();
+  renderScoreboard(); renderTicker(); renderBriefing(); renderMatches(); renderNews(); renderCafe();
   renderStats(); renderTable(); renderSources(); boot.refresh();
   $('#lastUpdated').textContent = state.meta?.updated ? `${kstFull(state.meta.updated)} KST` : '-';
 }
@@ -399,8 +417,8 @@ async function refresh(first = false) {
   if (!first && meta?.updated === prevMeta) { renderScoreboard(); ensureLivePolling(); return; }
   state.meta = meta;
   const prevIds = new Set((state.news?.items || []).map((n) => n.id));
-  const [news, matches, standings, players, reactions] = await Promise.all(['news.json', 'matches.json', 'standings.json', 'players.json', 'reactions.json'].map(loadData));
-  Object.assign(state, { news, matches, standings, players, reactions });
+  const [news, matches, standings, players, reactions, cafe] = await Promise.all(['news.json', 'matches.json', 'standings.json', 'players.json', 'reactions.json', 'cafe.json'].map(loadData));
+  Object.assign(state, { news, matches, standings, players, reactions, cafe });
   if (!first && news) {
     const fresh = news.items.filter((n) => !prevIds.has(n.id));
     if (fresh.length) toast(`🔔 새 소식 <b>${fresh.length}건</b> 감지 — ${esc(fresh[0].source)}: ${esc(tTitle(fresh[0]).slice(0, 60))}`);

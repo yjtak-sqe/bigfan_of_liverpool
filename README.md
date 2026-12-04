@@ -55,6 +55,20 @@ GitHub Actions (15분마다, .github/workflows/collect.yml)
 * 선수·상대팀 이름은 `content/tactics.json` 의 한글 표기대로 옮기도록 번역기에 사전을 같이 보냅니다.
 * 상태는 페이지 하단 **수집 상태 → 🌐 자동 번역 (Microsoft)** 에서 확인.
 
+## 네이버 카페 최신 공개글 (선택)
+
+뉴스 섹션 아래에 리버풀 팬카페(`cafe.naver.com/lfckorea`)의 최신 공개글 목록을 보여줍니다. **네이버 검색 API(카페글 검색)** 결과를 그대로 표시하는 방식이라, 회원 전용 글은 나오지 않을 수 있어요.
+
+1. [네이버 클라우드 플랫폼](https://www.ncloud.com) 콘솔에서 **NAVER API HUB** 이용 신청
+2. Application 등록(검색 API 사용) → **Client ID / Client Secret** 확인
+3. GitHub 저장소 **Settings → Secrets and variables → Actions** 에
+   * `NAVER_API_HUB_CLIENT_ID` = Client ID
+   * `NAVER_API_HUB_CLIENT_SECRET` = Client Secret
+4. 다음 수집부터 표시 (15분마다 약 10회 호출, 하루 한도 25,000회)
+
+* 네이버 검색 API 약관(2026-09-07 개정)에 맞춰 결과는 **가공 없이 별도 칸**에 출처·원본 링크와 함께 보여주고, 이 데이터는 뉴스·번역·분석·브리핑에 **쓰지 않습니다**.
+* 카페·검색어는 `config/sources.json` → `naverCafe` 에서 바꿀 수 있어요.
+
 ## 웹페이지로 열기 (GitHub Pages)
 
 1. 저장소 **Settings → Pages**

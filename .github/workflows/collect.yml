@@ -37,6 +37,9 @@ jobs:
       # 자동 번역 (Microsoft Translator 무료 등급). 저장소 Settings → Secrets 에 넣으면 켜지고, 없으면 원문 표시
       MS_TRANSLATOR_KEY: ${{ secrets.MS_TRANSLATOR_KEY }}
       MS_TRANSLATOR_REGION: ${{ secrets.MS_TRANSLATOR_REGION }}
+      # 네이버 카페 최신 공개글 (NAVER API HUB 검색 API). 없으면 카페 링크만 표시
+      NAVER_API_HUB_CLIENT_ID: ${{ secrets.NAVER_API_HUB_CLIENT_ID }}
+      NAVER_API_HUB_CLIENT_SECRET: ${{ secrets.NAVER_API_HUB_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v5
 
