@@ -343,6 +343,45 @@ function renderSources() {
     : '<tr><td class="empty">첫 수집 후 각 소스의 상태가 표시돼요.</td></tr>';
 }
 
+// ------------------------------------------------------------------ live: ESPN 직접 조회 (GitHub 캐시 지연 없이 30초마다)
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
+let liveTimer = null;
+function liveCandidate() {
+  if (state.live?.live) return state.live.live;
+  const ms = state.matches?.matches || [];
+  const now = Date.now();
+  return ms.find((m) => !m.status.completed && Math.abs(new Date(m.date).getTime() - now) < 15 * 6e4)
+    || ms.find((m) => !m.status.completed && new Date(m.date).getTime() < now && now - new Date(m.date).getTime() < 150 * 6e4);
+}
+async function pollEspnLive() {
+  const m = liveCandidate();
+  if (!m) { clearInterval(liveTimer); liveTimer = null; return; }
+  try {
+    const r = await fetch(`${ESPN}/${m.comp}/summary?event=${m.id}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    const c = j.header?.competitions?.[0];
+    if (!c) return;
+    const sc = (side) => { const x = (c.competitors || []).find((k) => k.homeAway === side); return x ? Number(x.score ?? 0) : null; };
+    const st = c.status?.type || {};
+    const prev = state.live?.live ? `${state.live.live.home.score}-${state.live.live.away.score}` : null;
+    const events = (j.keyEvents || []).map((e) => ({ min: e.clock?.displayValue || '', type: e.type?.type || '', typeText: e.type?.text || '', text: e.text || '', teamId: e.team?.id || null, players: (e.participants || []).map((p) => p.athlete?.displayName).filter(Boolean), scoring: !!e.scoringPlay }));
+    if (st.state === 'in' || st.state === 'post') {
+      const liveObj = { ...m, home: { ...m.home, score: sc('home') }, away: { ...m.away, score: sc('away') }, status: { ...m.status, state: st.state, completed: !!st.completed, clock: c.status?.displayClock || '', short: st.shortDetail || '' }, detail: { ...(state.live?.live?.detail || {}), events } };
+      state.live = { ...(state.live || {}), live: st.state === 'in' ? liveObj : null };
+      const now = `${liveObj.home.score}-${liveObj.away.score}`;
+      if (prev && prev !== now) { kop?.celebrate(); toast(`⚽ 골! ${esc(m.home.short)} ${now} ${esc(m.away.short)}`); }
+      renderScoreboard();
+      if (st.state === 'post') { clearInterval(liveTimer); liveTimer = null; }
+    }
+  } catch { /* ESPN이 브라우저 직접 조회를 막으면 GitHub 수집 데이터만 사용 */ }
+}
+function ensureLivePolling() {
+  if (liveTimer || !liveCandidate()) return;
+  pollEspnLive();
+  liveTimer = setInterval(pollEspnLive, 30_000);
+}
+
 // ------------------------------------------------------------------ boot
 const boot = createBootroom({ getState: () => state, loadDetail, openMatch });
 let kop;
@@ -358,7 +397,7 @@ async function refresh(first = false) {
   const prevLive = state.live?.live ? `${state.live.live.home.score}-${state.live.live.away.score}` : null;
   const [meta, live] = await Promise.all([loadData('meta.json'), loadData('live.json')]);
   state.live = live;
-  if (!first && meta?.updated === prevMeta) { renderScoreboard(); return; }
+  if (!first && meta?.updated === prevMeta) { renderScoreboard(); ensureLivePolling(); return; }
   state.meta = meta;
   const prevIds = new Set((state.news?.items || []).map((n) => n.id));
   const [news, matches, standings, players, reactions] = await Promise.all(['news.json', 'matches.json', 'standings.json', 'players.json', 'reactions.json'].map(loadData));
@@ -370,6 +409,7 @@ async function refresh(first = false) {
   const nowLive = live?.live ? `${live.live.home.score}-${live.live.away.score}` : null;
   if (prevLive && nowLive && prevLive !== nowLive) { kop?.celebrate(); toast(`⚽ 골! ${nowLive}`); }
   renderAll();
+  ensureLivePolling();
 }
 
 async function main() {

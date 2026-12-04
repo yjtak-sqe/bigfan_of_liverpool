@@ -20,7 +20,8 @@ export const CONFIG = {
 
 export const DATA_URLS = (name) => {
   const bust = Math.floor(Date.now() / 60000);
-  const raw = `https://raw.githubusercontent.com/${CONFIG.owner}/${CONFIG.repo}/${CONFIG.dataBranch}/${name}?t=${bust}`;
+  // 'refs/heads/브랜치' 전체 경로를 써야 raw CDN이 오래된 사본을 붙잡고 있지 않음 (짧은 'data/' 경로는 1시간 넘게 갱신 안 된 사례)
+  const raw = `https://raw.githubusercontent.com/${CONFIG.owner}/${CONFIG.repo}/refs/heads/${CONFIG.dataBranch}/${name}?t=${bust}`;
   const local = `./data-out/${name}?t=${bust}`;
   return new URLSearchParams(location.search).has('local') ? [local, raw] : [raw, local];
 };
