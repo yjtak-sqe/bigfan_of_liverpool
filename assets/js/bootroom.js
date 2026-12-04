@@ -1,7 +1,7 @@
 // =====================================================================
 //  THE BOOT ROOM — 내 관전평 vs 데이터·전문가 싱크로율
 // =====================================================================
-import { $, $$, esc, kst, kstDate, store, toast, tierBadge, timeAgo } from './ui.js';
+import { $, $$, esc, kst, kstDate, store, toast, tierBadge, timeAgo, reactItem } from './ui.js';
 import { pitchSVG } from './pitch.js';
 import { playerKo, subTimes } from './ko.js';
 
@@ -177,7 +177,7 @@ export function createBootroom({ getState, loadDetail, openMatch }) {
     }).join('');
     const ments = (reaction?.mentions || []).slice(0, 5).map(([n, c]) => `<span class="tag">${esc(playerKo(n))} ${c}</span>`).join('');
     const icon = (s) => (s >= 0.99 ? '<span class="ok">✔</span>' : s > 0 ? '<span class="mid">△</span>' : '<span class="no">✕</span>');
-    const srcs = (reaction?.items || []).slice(0, 10).map((n) => `<div class="react-item">${tierBadge(n.tier)} <a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><small>${esc(n.source)} · ${timeAgo(n.published)}${/[가-힣]/.test(n.title) ? '' : ` · <a class="tr-link" href="https://translate.google.com/?sl=auto&tl=ko&op=translate&text=${encodeURIComponent(n.title)}" target="_blank" rel="noopener">🌐 제목 번역</a>`}</small></div>`).join('');
+    const srcs = (reaction?.items || []).slice(0, 10).map(reactItem).join('');
     $('#brResult').innerHTML = `
       <div class="sync">
         <div class="gauge" style="background:conic-gradient(${col} ${pct * 3.6}deg, rgba(17,17,17,.07) 0)">

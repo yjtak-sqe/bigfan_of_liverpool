@@ -357,7 +357,16 @@ table.tbl tr:hover td { background: #fbf8f5; }
 .health { font-size: 12.5px; }
 .health td:first-child { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-.dot.ok { background: var(--win); } .dot.bad { background: var(--loss); }
+.dot.ok { background: var(--win); } .dot.bad { background: var(--loss); } .dot.warn { background: var(--amber); }
+/* 자동 번역: 원문 보기 */
+.orig { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.orig summary { cursor: pointer; color: var(--blue); font-weight: 700; font-size: 11.5px; list-style: none; display: inline-block; }
+.orig summary::-webkit-details-marker { display: none; }
+.orig summary::before { content: "▸ "; }
+.orig[open] summary::before { content: "▾ "; }
+.orig p { margin: 4px 0 0 !important; font-size: 12.5px !important; color: var(--muted) !important; line-height: 1.45; }
+.tr-note { flex-basis: 100%; margin: 2px 0 0; font-size: 12px; }
+.tr-note:empty { display: none; }
 
 /* ---------------------------------------------------------------- drawer */
 .drawer { position: fixed; inset: 0; z-index: 90; display: none; }

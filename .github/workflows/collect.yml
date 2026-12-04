@@ -34,6 +34,9 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TZ: Asia/Seoul
+      # 자동 번역 (Microsoft Translator 무료 등급). 저장소 Settings → Secrets 에 넣으면 켜지고, 없으면 원문 표시
+      MS_TRANSLATOR_KEY: ${{ secrets.MS_TRANSLATOR_KEY }}
+      MS_TRANSLATOR_REGION: ${{ secrets.MS_TRANSLATOR_REGION }}
     steps:
       - uses: actions/checkout@v5
 

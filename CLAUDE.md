@@ -8,6 +8,7 @@
 - `config/sources.json` — 피드·기자 티어·디렉토리
 - `content/briefing.json` — Claude가 직접 쓰는 브리핑 (사람이 읽는 요약)
 - `content/tactics.json` — 싱크로율 키워드, 용어 사전, 선수/상대팀 한글 표기
+- `scripts/translate.mjs` — 영어 제목·요약 자동 번역 (Microsoft Translator F0, 시크릿 `MS_TRANSLATOR_KEY`·`MS_TRANSLATOR_REGION`). 캐시는 data 브랜치 `translations.json`
 
 ## 브리핑 업데이트 요청을 받으면
 1. 웹 검색으로 최신 결과·순위·감독 발언·부상·이적 소식을 확인 (현재 시즌·감독을 기억에 의존하지 말 것)

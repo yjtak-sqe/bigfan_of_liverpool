@@ -35,9 +35,25 @@ GitHub Actions (15분마다, .github/workflows/collect.yml)
        → 새 기사 감지 시 토스트 알림, 골이 들어가면 관중석이 들썩
 ```
 
-* 서버·DB·API 키 없음. 전부 GitHub 무료 기능으로 동작합니다.
+* 서버·DB 없음. 전부 GitHub 무료 기능으로 동작합니다. (자동 번역만 선택 사항으로 Microsoft 번역 키를 씁니다 ↓)
 * GitHub의 cron은 몇 분씩 밀릴 수 있어요. 바로 갱신하려면 **Actions → Collect Liverpool data → Run workflow**.
 * 공개 저장소에서 60일간 활동이 없으면 GitHub가 예약 작업을 멈출 수 있어요. 그땐 Actions 탭에서 다시 켜면 됩니다.
+
+## 영어 기사 자동 번역 (선택)
+
+수집기가 영어 기사 제목·요약을 **Microsoft Translator 무료 등급(F0, 월 200만 자)**으로 미리 번역해 두고, 페이지는 한국어 제목을 먼저 보여줍니다(원문은 카드의 '원문 보기'). 키가 없으면 지금처럼 원문 + 구글 번역 링크로 동작합니다.
+
+1. [Azure 포털](https://portal.azure.com)에서 **리소스 만들기 → Translator** → 가격 책정 계층 **Free F0**, 지역은 예: Korea Central
+2. 만든 리소스의 **키 및 엔드포인트**에서 `키 1` 과 `위치/지역` 확인
+3. GitHub 저장소 **Settings → Secrets and variables → Actions → New repository secret**
+   * `MS_TRANSLATOR_KEY` = 키 1
+   * `MS_TRANSLATOR_REGION` = 위치/지역 (예: `koreacentral`)
+4. 다음 수집부터 번역 시작. 처음엔 쌓인 기사(약 10만 자)를 15분마다 4만 자씩 나눠 번역해요.
+
+* 번역 캐시는 data 브랜치 `translations.json`. 같은 문장은 다시 번역하지 않아요.
+* 월 190만 자에서 스스로 멈춰 무료 한도를 넘지 않게 했어요 (`MS_TRANSLATOR_MONTHLY_LIMIT` 로 조정).
+* 선수·상대팀 이름은 `content/tactics.json` 의 한글 표기대로 옮기도록 번역기에 사전을 같이 보냅니다.
+* 상태는 페이지 하단 **수집 상태 → 🌐 자동 번역 (Microsoft)** 에서 확인.
 
 ## 웹페이지로 열기 (GitHub Pages)
 
@@ -54,7 +70,8 @@ GitHub Actions (15분마다, .github/workflows/collect.yml)
 | 뉴스 소스 추가/삭제, 티어 조정 | `config/sources.json` → `feeds` (`enabled:false` 로 끄기) |
 | 유튜브 채널이 엉뚱하게 잡힘 | 해당 feed 에 `"channelId": "UC..."` 직접 지정 |
 | 기자 티어 리스트 | `config/sources.json` → `people` |
-| 전술 키워드·용어 사전·선수 한글 이름 | `content/tactics.json` |
+| 전술 키워드·용어 사전·선수 한글 이름 (번역 표기에도 쓰임) | `content/tactics.json` |
+| 자동 번역 동작 (한도·속도) | `scripts/translate.mjs`, 워크플로 env |
 | 브리핑 | `content/briefing.json` (Claude에게 "브리핑 업데이트해줘") |
 | 색상·폰트 | `assets/css/style.css` 의 `:root` |
 

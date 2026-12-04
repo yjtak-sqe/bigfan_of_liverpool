@@ -42,5 +42,27 @@ export const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장 불가 환경 */ } },
 };
 
+// ---- 자동 번역 (수집기가 Microsoft Translator 로 미리 번역해 둔 titleKo / summaryKo)
+export const isKo = (s) => /[가-힣]/.test(s || '');
+export const trLink = (text) => `https://translate.google.com/?sl=auto&tl=ko&op=translate&text=${encodeURIComponent(text)}`;
+export const tTitle = (n) => n.titleKo || n.title;
+export const tSummary = (n) => n.summaryKo || n.summary || '';
+/** 번역본이 있으면 '원문 보기' 접이식, 없고 외국어면 구글 번역 링크 */
+export function origToggle(n, { summary = false } = {}) {
+  if (n.titleKo) {
+    return `<details class="orig"><summary>자동 번역 · 원문 보기</summary><p lang="en">${esc(n.title)}</p>${summary && n.summary ? `<p lang="en">${esc(n.summary)}</p>` : ''}</details>`;
+  }
+  return '';
+}
+export function trFallback(n, { summary = false, label = '🌐 번역' } = {}) {
+  if (n.titleKo || isKo(n.title)) return '';
+  const text = summary ? `${n.title}\n\n${n.summary || ''}`.trim() : n.title;
+  return `<a class="tr-link" href="${esc(trLink(text))}" target="_blank" rel="noopener">${label}</a>`;
+}
+export function reactItem(n) {
+  const fb = trFallback(n, { label: '🌐 제목 번역' });
+  return `<div class="react-item">${tierBadge(n.tier)} <a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(tTitle(n))}</a><small>${esc(n.source)} · ${timeAgo(n.published)}${fb ? ` · ${fb}` : ''}</small>${origToggle(n)}</div>`;
+}
+
 export function compClass(slug) { return slug === 'uefa.champions' ? 'ucl' : slug === 'eng.1' ? 'pl' : ''; }
 export function teamLabel(t) { return esc(t?.short || t?.name || 'TBC'); }

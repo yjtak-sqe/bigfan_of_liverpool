@@ -2,7 +2,7 @@
 //  BIGFAN OF LIVERPOOL — main
 // =====================================================================
 import { CONFIG, DATA_URLS } from './config.js';
-import { $, $$, esc, kst, kstFull, kstDate, kstTime, timeAgo, tierBadge, KIND, toast, store, compClass, teamLabel } from './ui.js';
+import { $, $$, esc, kst, kstFull, kstDate, kstTime, timeAgo, tierBadge, KIND, toast, store, compClass, teamLabel, isKo, tTitle, tSummary, origToggle, trFallback, reactItem } from './ui.js';
 import { initKop } from './anfield.js';
 import { pitchSVG } from './pitch.js';
 import { createBootroom } from './bootroom.js';
@@ -94,7 +94,7 @@ function scoreboardFinal(m) {
 function renderTicker() {
   const items = (state.news?.items || []).filter((n) => ['official', 't1', 't2', 'kr'].includes(n.tier)).slice(0, 14);
   if (!items.length) return;
-  const html = items.map((n) => `<a href="${esc(n.link)}" target="_blank" rel="noopener"><b>${esc(n.source)}</b>${esc(n.title)}</a>`).join('');
+  const html = items.map((n) => `<a href="${esc(n.link)}" target="_blank" rel="noopener"><b>${esc(n.source)}</b>${esc(tTitle(n))}</a>`).join('');
   $('#ticker').innerHTML = html + html;
 }
 
@@ -234,11 +234,6 @@ async function openMatch(id) {
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red" id="toBoot">🧠 이 경기 내 관전평 쓰기</button><a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">ESPN ↗</a></div>`;
   $('#toBoot')?.addEventListener('click', () => { closeDrawer(); boot.focus(id); });
 }
-const isKo = (s) => /[가-힣]/.test(s || '');
-const trLink = (text) => `https://translate.google.com/?sl=auto&tl=ko&op=translate&text=${encodeURIComponent(text)}`;
-function reactItem(n) {
-  return `<div class="react-item">${tierBadge(n.tier)} <a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><small>${esc(n.source)} · ${timeAgo(n.published)}${isKo(n.title) ? '' : ` · <a class="tr-link" href="${esc(trLink(n.title))}" target="_blank" rel="noopener">🌐 제목 번역</a>`}</small></div>`;
-}
 function closeDrawer() {
   const dr = $('#drawer');
   dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true');
@@ -268,26 +263,30 @@ function renderNews() {
   const f = NEWS_FILTERS.find((x) => x[0] === ui.newsFilter)[2];
   let list = items.filter(f);
   if (trusted) list = list.filter((n) => ['official', 't1', 't2'].includes(n.tier));
-  if (q) list = list.filter((n) => `${n.title} ${n.summary} ${n.source}`.toLowerCase().includes(q));
+  if (q) list = list.filter((n) => `${n.title} ${n.summary} ${n.titleKo || ''} ${n.summaryKo || ''} ${n.source}`.toLowerCase().includes(q));
   $('#newsList').innerHTML = list.length ? list.slice(0, ui.newsLimit).map(newsCard).join('') : '<div class="empty">조건에 맞는 소식이 없어요.</div>';
   $('#newsMore').style.display = list.length > ui.newsLimit ? '' : 'none';
+  const trCount = items.filter((n) => n.titleKo).length;
+  const foreign = items.filter((n) => n.lang !== 'ko' && !isKo(n.title)).length;
+  $('#trNote').innerHTML = trCount ? `🌐 영어 기사 ${foreign}건 중 <b>${trCount}건</b>을 한국어로 자동 번역해 보여줘요 (Microsoft Translator) · 원문은 카드의 '원문 보기'에서` : '';
   // insider radar
   const people = state.sources?.people || [];
   const since = Date.now() - 10 * 864e5;
   $('#radar').innerHTML = people.filter((p) => items.some((n) => n.person === p.id)).concat(people.filter((p) => !items.some((n) => n.person === p.id))).slice(0, 6).map((p) => {
     const mine = items.filter((n) => n.person === p.id && new Date(n.published) > since);
     return `<div class="r"><div class="nm"><span>${esc(p.ko)} ${tierBadge(p.tier)}</span><span class="cnt">${mine.length}</span></div>
-      <span class="note">${esc(p.outlet)}</span>${mine[0] ? `<a href="${esc(mine[0].link)}" target="_blank" rel="noopener">${esc(mine[0].title)}</a>` : '<span class="note" style="display:block;margin-top:4px">최근 언급 없음</span>'}</div>`;
+      <span class="note">${esc(p.outlet)}</span>${mine[0] ? `<a href="${esc(mine[0].link)}" target="_blank" rel="noopener">${esc(tTitle(mine[0]))}</a>` : '<span class="note" style="display:block;margin-top:4px">최근 언급 없음</span>'}</div>`;
   }).join('');
 }
 function newsCard(n) {
   const isNew = new Date(n.published).getTime() > lastSeen && lastSeen > 0;
   const kinds = n.kinds.filter((k) => KIND[k] && k !== 'news').slice(0, 3).map((k) => `<span class="tag">${KIND[k]}</span>`).join('');
+  const fb = trFallback(n, { summary: true });
   const thumb = n.video ? `<a class="yt" href="${esc(n.link)}" target="_blank" rel="noopener" aria-label="영상 보기"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(n.video)}/mqdefault.jpg" alt=""/></a>` : '';
   return `<article class="card ncard2 tier-${esc(n.tier)}">${isNew ? '<span class="new">NEW</span>' : ''}
     <div class="top">${tierBadge(n.tier)}<span class="src">${esc(n.source)}</span><span>· ${timeAgo(n.published)}</span>${n.lang === 'ko' ? '<span>🇰🇷</span>' : ''}</div>
-    ${thumb}<h3><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a></h3>
-    ${n.summary ? `<p>${esc(n.summary)}</p>` : ''}<div>${kinds}${isKo(n.title) ? '' : `<a class="tr-link" href="${esc(trLink(`${n.title}\n\n${n.summary || ''}`.trim()))}" target="_blank" rel="noopener">🌐 번역</a>`}</div></article>`;
+    ${thumb}<h3><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(tTitle(n))}</a></h3>
+    ${tSummary(n) ? `<p>${esc(tSummary(n))}</p>` : ''}${kinds || fb ? `<div>${kinds}${fb}</div>` : ''}${origToggle(n, { summary: true })}</article>`;
 }
 
 // ------------------------------------------------------------------ stats
@@ -337,9 +336,9 @@ function renderSources() {
   }).join('');
   $('#directory').innerHTML = S.directory.map((g) => `<div class="dir-group"><h3>${esc(g.group)}</h3><div class="dir">${g.items.map((i) => `<a href="${esc(i.url)}" target="_blank" rel="noopener"><b>${esc(i.name)} ${tierBadge(i.tier)}</b><span>${esc(i.desc)}</span></a>`).join('')}</div></div>`).join('');
   const H = state.meta?.health || {};
-  const feedName = Object.fromEntries(S.feeds.map((f) => [`feed:${f.id}`, f.name]));
+  const feedName = { ...Object.fromEntries(S.feeds.map((f) => [`feed:${f.id}`, f.name])), 'translate:microsoft': '🌐 자동 번역 (Microsoft)' };
   const rows = Object.entries(H).sort(([a], [b]) => a.localeCompare(b));
-  $('#health').innerHTML = rows.length ? `<thead><tr><th>소스</th><th>상태</th><th class="num">수집</th><th>마지막 시도</th></tr></thead><tbody>${rows.map(([k, v]) => `<tr><td>${esc(feedName[k] || k)}</td><td><span class="dot ${v.ok ? 'ok' : 'bad'}"></span>${v.ok ? '정상' : esc(v.error || '실패')}</td><td class="num">${v.count ?? '-'}</td><td>${v.at ? timeAgo(v.at) : '-'}</td></tr>`).join('')}</tbody>`
+  $('#health').innerHTML = rows.length ? `<thead><tr><th>소스</th><th>상태</th><th class="num">수집</th><th>마지막 시도</th></tr></thead><tbody>${rows.map(([k, v]) => `<tr><td>${esc(feedName[k] || k)}</td><td><span class="dot ${v.ok ? (v.warn ? 'warn' : 'ok') : 'bad'}"></span>${v.ok ? (v.note ? esc(v.note) : '정상') : esc(v.error || '실패')}</td><td class="num">${v.count ?? '-'}</td><td>${v.at ? timeAgo(v.at) : '-'}</td></tr>`).join('')}</tbody>`
     : '<tr><td class="empty">첫 수집 후 각 소스의 상태가 표시돼요.</td></tr>';
 }
 
@@ -404,7 +403,7 @@ async function refresh(first = false) {
   Object.assign(state, { news, matches, standings, players, reactions });
   if (!first && news) {
     const fresh = news.items.filter((n) => !prevIds.has(n.id));
-    if (fresh.length) toast(`🔔 새 소식 <b>${fresh.length}건</b> 감지 — ${esc(fresh[0].source)}: ${esc(fresh[0].title.slice(0, 60))}`);
+    if (fresh.length) toast(`🔔 새 소식 <b>${fresh.length}건</b> 감지 — ${esc(fresh[0].source)}: ${esc(tTitle(fresh[0]).slice(0, 60))}`);
   }
   const nowLive = live?.live ? `${live.live.home.score}-${live.live.away.score}` : null;
   if (prevLive && nowLive && prevLive !== nowLive) { kop?.celebrate(); toast(`⚽ 골! ${nowLive}`); }

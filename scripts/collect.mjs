@@ -6,6 +6,7 @@
 //  - 순위: ESPN (PL, UCL)
 //  - 선수 스탯·부상: FPL 공식 API
 //  - 경기 후 반응: 뉴스에서 경기별로 자동 매칭 + 키워드/선수 언급 집계
+//  - 자동 번역: 영어 제목·요약 → 한국어 (Microsoft Translator, 키가 있을 때만 · scripts/translate.mjs)
 //  사용법: node scripts/collect.mjs --out <dir> [--only news,matches,...] [--live-loop]
 // =====================================================================
 import fs from 'node:fs/promises';
@@ -14,6 +15,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { XMLParser } from 'fast-xml-parser';
+import { translateNews } from './translate.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -269,6 +271,14 @@ async function collectNews() {
     if (items.length >= 700) break;
   }
   const fresh = items.filter((i) => !(prev.items || []).some((p) => p.id === i.id)).length;
+  const t0 = Date.now();
+  try {
+    const tr = await translateNews(items, { outDir: OUT, tac: TAC });
+    health['translate:microsoft'] = { ...tr, ms: Date.now() - t0, at: now() };
+  } catch (e) {
+    health['translate:microsoft'] = { ok: false, error: String(e.message || e).slice(0, 160), ms: Date.now() - t0, at: now() };
+    console.warn('[warn] translate', e);
+  }
   await writeJSON('news.json', { updated: now(), count: items.length, fresh, items });
   console.log(`news: ${items.length} items (${fresh} new)`);
   return items;
@@ -566,7 +576,7 @@ async function buildReactions(news, matches, players) {
       buckets,
       topicHits,
       mentions: Object.entries(mentions).sort((a, b) => b[1] - a[1]).slice(0, 10),
-      items: items.slice(0, 60).map((n) => ({ id: n.id, title: n.title, link: n.link, source: n.source, tier: n.tier, lang: n.lang, kinds: n.kinds, published: n.published, summary: n.summary })),
+      items: items.slice(0, 60).map((n) => ({ id: n.id, title: n.title, titleKo: n.titleKo, link: n.link, source: n.source, tier: n.tier, lang: n.lang, kinds: n.kinds, published: n.published, summary: n.summary, summaryKo: n.summaryKo })),
     };
   }
   await writeJSON('reactions.json', out);
