@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#c8102e" />
+  <title>BIGFAN OF LIVERPOOL · 나만의 안필드</title>
+  <meta name="description" content="리버풀 뉴스·인사이더·경기 일정·스탯·경기 후 평가를 한곳에. 내 관전평과 전문가 분석을 비교하는 나만의 리버풀 덕질 페이지." />
+  <meta property="og:title" content="BIGFAN OF LIVERPOOL · 나만의 안필드" />
+  <meta property="og:description" content="뉴스·인사이더·경기·스탯·전술 비교까지, 자동으로 업데이트되는 리버풀 팬 페이지" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="ticker" aria-label="최신 헤드라인">
+    <div class="label"><i></i>THE KOP WIRE</div>
+    <div class="track" id="ticker"><span>최신 소식을 불러오는 중…</span></div>
+  </div>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#home" aria-label="홈으로">
+        <img src="assets/img/emblem.svg" alt="" width="40" height="40" />
+        <span class="wm">BIGFAN OF LIVERPOOL<small>MY ANFIELD · 나만의 안필드</small></span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="#briefing">브리핑</a>
+        <a href="#matches">경기센터</a>
+        <a href="#news">뉴스·인사이더</a>
+        <a href="#bootroom">전술실</a>
+        <a href="#stats">스탯</a>
+        <a href="#table">순위</a>
+        <a href="#sources">소스</a>
+      </nav>
+      <span class="status-pill" id="status"><i></i><span>연결 중</span></span>
+    </div>
+  </header>
+
+  <!-- ============================== HERO / ANFIELD ============================== -->
+  <section class="hero" id="home">
+    <div class="beam b1"></div><div class="beam b2"></div><div class="beam b3"></div><div class="beam b4"></div>
+    <div class="pylon l"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="pylon r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <canvas id="kop" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">MATCHNIGHT AT MY ANFIELD</p>
+      <h1>BIGFAN<br /><span>OF</span> LIVERPOOL</h1>
+      <p class="tagline">안필드의 밤을, 내 손 안에. — 뉴스 · 인사이더 · 경기 · 전술까지 한 페이지에서.</p>
+      <div class="scoreboard" id="scoreboard" aria-live="polite">
+        <div class="sb-top"><span class="comp">NEXT MATCH</span><span>데이터 불러오는 중</span></div>
+        <div class="sb-main"><div class="sb-team home">LIVERPOOL</div><div class="sb-count">--:--</div><div class="sb-team away">TBC</div></div>
+      </div>
+      <div class="hero-cta">
+        <a class="btn red" href="#briefing">📰 오늘의 브리핑</a>
+        <a class="btn" href="#bootroom">🧠 내 관전평 vs 전문가</a>
+        <button class="btn" id="kopMode" aria-pressed="false">🧣 Kop 응원 모드</button>
+      </div>
+    </div>
+    <div class="pitch-edge"></div>
+  </section>
+  <div class="stand-rule"></div>
+
+  <main>
+    <!-- ============================== BRIEFING ============================== -->
+    <section class="block" id="briefing">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <p class="kicker">MATCHDAY PROGRAMME</p>
+            <h2>오늘의 브리핑</h2>
+            <p class="desc">Claude가 여러 매체를 직접 읽고 정리한 요약본. 자동 수집 데이터와 별개로, 요청하면 언제든 새로 써 드립니다.</p>
+          </div>
+        </div>
+        <div id="briefingBox" class="reveal"><div class="empty">브리핑을 불러오는 중…</div></div>
+      </div>
+    </section>
+
+    <!-- ============================== MATCH CENTRE ============================== -->
+    <section class="block alt" id="matches">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <p class="kicker">MAIN STAND</p>
+            <h2>경기센터</h2>
+            <p class="desc">일정·결과·라이브 스코어. 모든 시간은 한국시간(KST). 경기를 누르면 스탯·라인업·이벤트·경기 후 반응을 볼 수 있어요.</p>
+          </div>
+          <div class="tools"><div class="form-guide" id="formGuide" title="최근 6경기"></div></div>
+        </div>
+        <div class="season-line reveal" id="seasonLine"></div>
+        <div class="next-cards reveal" id="nextCards"></div>
+        <div class="sec-head" style="margin-bottom:10px">
+          <div class="chips" id="compChips"></div>
+          <div class="chips">
+            <button class="chip on" data-mview="results">결과</button>
+            <button class="chip" data-mview="fixtures">남은 일정</button>
+          </div>
+        </div>
+        <div class="card" style="padding:0" id="matchList"><div class="empty">경기 데이터를 불러오는 중…</div></div>
+      </div>
+    </section>
+
+    <!-- ============================== NEWS ============================== -->
+    <section class="block" id="news">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <p class="kicker">THE KOP</p>
+            <h2>뉴스 · 인사이더</h2>
+            <p class="desc">공식·현지 기자·분석가·유튜브·국내 언론을 15분마다 긁어와 신뢰도 티어로 분류합니다. 새 소식이 감지되면 자동으로 알려드려요.</p>
+          </div>
+        </div>
+        <h3 class="note" style="letter-spacing:.15em;margin:0 0 10px">INSIDER RADAR · 최근 10일 언급량</h3>
+        <div class="radar reveal" id="radar"></div>
+        <div class="news-tools">
+          <div class="chips" id="newsChips"></div>
+        </div>
+        <div class="news-tools">
+          <input class="input" id="newsSearch" type="search" placeholder="검색: 선수 이름, 매체, 키워드 (예: Wirtz, 부상, Athletic)" />
+          <label class="chip" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="trustedOnly" /> 신뢰도 높은 소식만 (공식·T1·T2)</label>
+        </div>
+        <div class="news-list" id="newsList"><div class="empty">뉴스를 불러오는 중…</div></div>
+        <div class="more"><button class="btn" id="newsMore">더 보기</button></div>
+      </div>
+    </section>
+
+    <!-- ============================== BOOT ROOM ============================== -->
+    <section class="block bootroom-bg" id="bootroom">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <p class="kicker">THE BOOT ROOM</p>
+            <h2>전술실 · 내 느낌 vs 전문가</h2>
+            <p class="desc">경기를 보고 느낀 점을 체크하면, 실제 경기 스탯과 경기 후 기사·전문가 코멘트에서 뽑은 키워드와 비교해 '싱크로율'을 알려줍니다.</p>
+          </div>
+          <div class="tools"><select class="input" id="brMatch" aria-label="경기 선택"></select></div>
+        </div>
+        <div class="br-grid">
+          <div class="card" id="brForm"></div>
+          <div class="card" id="brResult"><div class="empty">왼쪽에서 내 관전평을 체크하고 <b>전문가와 비교하기</b>를 눌러보세요.</div></div>
+        </div>
+        <div class="grid g2" style="margin-top:18px">
+          <div class="card" id="brPitch"></div>
+          <div class="card style-card" id="brStyle"></div>
+        </div>
+        <div class="sec-head" style="margin-top:40px;margin-bottom:14px">
+          <div><p class="kicker">TACTICS 101</p><h2 style="font-size:36px">쉽게 보는 전술 용어</h2></div>
+        </div>
+        <div class="glossary" id="glossary"></div>
+        <div class="sec-head" style="margin-top:40px;margin-bottom:14px">
+          <div><p class="kicker">MY NOTEBOOK</p><h2 style="font-size:36px">저장한 관전평</h2><p class="desc">이 브라우저에만 저장됩니다. '내보내기'로 복사해 Claude에게 주면 저장소에 영구 기록해 드려요.</p></div>
+          <div class="tools"><button class="btn sm" id="exportNotes">📋 전체 내보내기</button></div>
+        </div>
+        <div class="saved" id="savedNotes"></div>
+      </div>
+    </section>
+
+    <!-- ============================== STATS ============================== -->
+    <section class="block alt" id="stats">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <p class="kicker">SIR KENNY DALGLISH STAND</p>
+            <h2>스쿼드 스탯</h2>
+            <p class="desc" id="statsDesc">프리미어리그 공식 판타지(FPL) 데이터 기준 시즌 누적 기록 · 부상/결장 정보.</p>
+          </div>
+        </div>
+        <div class="leaders" id="leaders"></div>
+        <div class="tbl-wrap"><table class="tbl" id="playerTable"></table></div>
+        <h3 class="kicker" style="margin-top:30px">TREATMENT ROOM · 부상·결장 현황</h3>
+        <div class="inj" id="injuries"></div>
+      </div>
+    </section>
+
+    <!-- ============================== TABLE ============================== -->
+    <section class="block" id="table">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <p class="kicker">ANFIELD ROAD END</p>
+            <h2>순위표</h2>
+          </div>
+          <div class="tools chips">
+            <button class="chip on" data-table="eng.1">프리미어리그</button>
+            <button class="chip" data-table="uefa.champions">챔피언스리그</button>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table class="tbl" id="leagueTable"></table></div>
+        <p class="note" id="tableNote" style="margin-top:8px"></p>
+      </div>
+    </section>
+
+    <!-- ============================== SOURCES ============================== -->
+    <section class="block alt" id="sources">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <p class="kicker">PRESS BOX</p>
+            <h2>인사이더 티어 & 소스</h2>
+            <p class="desc">리버풀 팬 커뮤니티에서 통용되는 신뢰도 기준을 참고해 분류했습니다. 티어는 '이 사람이 말하면 얼마나 믿을까'의 감각이지 절대 기준은 아니에요.</p>
+          </div>
+        </div>
+        <div class="people" id="people"></div>
+        <div id="directory"></div>
+        <h3 class="dir-group" style="font-family:var(--display);font-weight:400;letter-spacing:.06em;font-size:26px;margin:30px 0 12px">수집 상태</h3>
+        <div class="tbl-wrap"><table class="tbl health" id="health"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="ynwa">YNWA</div>
+      <p>BIGFAN OF LIVERPOOL은 한 팬이 만든 <b>비공식</b> 팬 페이지이며 Liverpool FC와 아무 관련이 없습니다. 기사·영상의 저작권은 각 매체에 있으며 제목과 짧은 요약만 표시하고 원문으로 연결합니다.</p>
+      <p>데이터: ESPN · Fantasy Premier League · 각 언론사 RSS · Google News · YouTube · Reddit &nbsp;|&nbsp; 마지막 수집: <span id="lastUpdated">-</span></p>
+      <p>리버풀 팬 문화(힐스버러 참사 이후 이어진 보이콧)를 존중해 The Sun 기사는 수집하지 않습니다.</p>
+    </div>
+  </footer>
+
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="bg" data-close></div>
+    <div class="panel" role="dialog" aria-modal="true" aria-label="경기 상세">
+      <div class="dh"><button class="close" data-close aria-label="닫기">✕</button><div id="drawerHead"></div></div>
+      <div class="dbody" id="drawerBody"></div>
+    </div>
+  </div>
+  <div id="toast" role="status"></div>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

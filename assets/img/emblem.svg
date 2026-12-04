@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="BIGFAN OF LIVERPOOL emblem">
+  <defs>
+    <path id="top" d="M 17 60 A 43 43 0 0 1 103 60"/>
+    <path id="bot" d="M 22 66 A 38 38 0 0 0 98 66"/>
+    <radialGradient id="night" cx="50%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#3a0e15"/><stop offset="0.55" stop-color="#140a0d"/><stop offset="1" stop-color="#07090d"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffbe8" stop-opacity="0.75"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="inner"><circle cx="60" cy="60" r="36"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="58" fill="#c8102e"/>
+  <circle cx="60" cy="60" r="54.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 2.2"/>
+  <circle cx="60" cy="60" r="37.5" fill="#fff"/>
+  <circle cx="60" cy="60" r="36" fill="url(#night)"/>
+  <g clip-path="url(#inner)">
+    <polygon points="34,30 40,30 64,88 24,88" fill="url(#beam)" opacity="0.55"/>
+    <polygon points="80,30 86,30 96,88 56,88" fill="url(#beam)" opacity="0.55"/>
+    <g fill="#fffbe8"><rect x="33" y="26" width="8" height="5" rx="1"/><rect x="79" y="26" width="8" height="5" rx="1"/></g>
+    <g stroke="#fffbe8" stroke-width="1"><line x1="37" y1="31" x2="37" y2="60"/><line x1="83" y1="31" x2="83" y2="60"/></g>
+    <path d="M22 96 L22 74 L30 74 L30 70 L38 70 L38 66 L82 66 L82 70 L90 70 L90 74 L98 74 L98 96 Z" fill="#c8102e"/>
+    <g fill="#fff" opacity="0.9">
+      <rect x="40" y="68.5" width="40" height="1.4"/><rect x="32" y="72.5" width="56" height="1.4"/><rect x="24" y="76.5" width="72" height="1.4"/>
+    </g>
+    <g transform="rotate(-12 60 84)">
+      <rect x="20" y="80" width="80" height="9" fill="#c8102e" stroke="#fff" stroke-width="1"/>
+      <g fill="#fff"><rect x="28" y="80" width="6" height="9"/><rect x="44" y="80" width="6" height="9"/><rect x="70" y="80" width="6" height="9"/><rect x="86" y="80" width="6" height="9"/></g>
+      <text x="60" y="87.2" text-anchor="middle" font-family="Bebas Neue, Impact, Arial Narrow, sans-serif" font-size="8" fill="#fff" letter-spacing="1">KOP</text>
+    </g>
+  </g>
+  <text x="60" y="58" text-anchor="middle" font-family="Bebas Neue, Impact, Arial Narrow, sans-serif" font-size="21" fill="#fff" letter-spacing="1.5">BFL</text>
+  <text font-family="Bebas Neue, Impact, Arial Narrow, sans-serif" font-size="10.5" letter-spacing="2.2" fill="#fff"><textPath href="#top" startOffset="50%" text-anchor="middle">BIGFAN · OF · LIVERPOOL</textPath></text>
+  <text font-family="Bebas Neue, Impact, Arial Narrow, sans-serif" font-size="8.5" letter-spacing="3" fill="#ffd7da"><textPath href="#bot" startOffset="50%" text-anchor="middle">MY ANFIELD</textPath></text>
+</svg>

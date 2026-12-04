@@ -1,0 +1,18 @@
+{
+  "name": "bigfan-of-liverpool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "나만의 리버풀 덕질 페이지 — 뉴스·인사이더·경기·스탯·전술 자동 수집",
+  "type": "module",
+  "scripts": {
+    "collect": "node scripts/collect.mjs --out data-out",
+    "live": "node scripts/collect.mjs --out data-out --live-loop",
+    "serve": "npx --yes http-server -p 8080 -c-1 ."
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.5.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

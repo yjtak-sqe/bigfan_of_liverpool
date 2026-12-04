@@ -1,0 +1,60 @@
+{
+  "_note": "Claude가 직접 조사·작성하는 브리핑. 'Claude야 브리핑 업데이트해줘'라고 요청하면 이 파일이 갱신됩니다. 자동 수집 데이터와 달리 사람이 읽기 좋게 정리한 요약본.",
+  "updated": "2026-12-04T12:00:00+09:00",
+  "author": "Claude",
+  "edition": "2026-27 시즌 · 12월 1주차",
+  "headline": "이라올라호, 리그 3위로 12월 강행군 돌입 — 첼시 원정이 첫 관문",
+  "lead": "13경기 7승 4무 2패(승점 25)로 3위. 최근 5경기 4승을 거두며 흐름은 올라왔지만, 선덜랜드전에서 슈팅 27개를 퍼붓고도 2골에 그친 '마무리' 문제가 다시 숙제로 남았다.",
+  "cards": [
+    {
+      "tag": "팀 상황",
+      "title": "새 감독, 새 얼굴들",
+      "body": "아르네 슬롯이 5월 30일 경질된 뒤 6월 4일 안도니 이라올라가 2년 계약으로 부임했다. 여름엔 살라(트라브존스포르), 로버트슨(토트넘), 코나테가 자유계약으로 떠났고 커티스 존스는 인테르로 이적했다. 대신 바르콜라(PSG, 이적료는 매체별로 £1억700만~1억2300만 보도), 빅토르 무뇨스(오사수나), 제레미 자케(렌), 로날드 아라우호(바르셀로나 임대)가 합류했다."
+    },
+    {
+      "tag": "최근 경기",
+      "title": "12/2 리버풀 2-1 선덜랜드 (안필드)",
+      "body": "9분 비르츠 선제골 → 33분 이시도르 동점(알리송의 실수성 실점) → 후반 추가시간 5분 바르콜라 결승골. 바르콜라의 리그 첫 골이었다. 점유율 69.3%, 슈팅 27-10, 코너킥 10-2로 경기를 지배했지만 크로스 40개 중 정확한 건 8개뿐이었다."
+    },
+    {
+      "tag": "흐름",
+      "title": "11월 이후 성적",
+      "body": "아스널 0-1 패 → 페네르바체 2-3 패(UCL) 이후 반등. 팰리스 3-1, 맨유 4-0, 브뤼헤 3-0(UCL 원정), 에버턴 1-1, 선덜랜드 2-1. 카라바오컵은 첼시를 승부차기 6-5로 꺾고 다음 라운드 진출."
+    },
+    {
+      "tag": "챔피언스리그",
+      "title": "리그 페이즈 4승 1패",
+      "body": "아틀레티코 2-1, LASK 6-3, 비야레알 4-3, 페네르바체 2-3, 브뤼헤 3-0. 구단 공식 사이트(11/26)는 남은 경기에서 최대 승점 3만 더하면 녹아웃 진출이 확정된다고 정리했다. 다음은 12월 9일 포르투 홈 경기."
+    },
+    {
+      "tag": "알아두면 좋은 기록",
+      "title": "안필드 징크스는 진행 중",
+      "body": "스카이스포츠에 따르면 2026년 들어 안필드에서 치른 리그 16경기 중 승리는 6번뿐이다. 이라올라 부임 전부터 이어진 문제라는 점에서, 홈 경기력 회복이 순위 경쟁의 핵심 변수다."
+    }
+  ],
+  "fixtures": [
+    { "kst": "12/5(토) 21:30", "match": "첼시 vs 리버풀", "comp": "프리미어리그 14R", "venue": "스탬포드 브리지" },
+    { "kst": "12/10(목) 05:00", "match": "리버풀 vs 포르투", "comp": "챔피언스리그 리그 페이즈 6차전", "venue": "안필드" },
+    { "kst": "12/13(일) 00:00", "match": "리버풀 vs 리즈", "comp": "프리미어리그", "venue": "안필드" },
+    { "kst": "12/20(일) 02:30", "match": "리버풀 vs 토트넘", "comp": "프리미어리그", "venue": "안필드" }
+  ],
+  "watchPoints": [
+    "결정력: 슈팅 대비 득점 효율. 이삭·바르콜라·비르츠 중 누가 박스 안 '마지막 터치'를 책임지는가.",
+    "측면 크로스 의존도: 선덜랜드전 크로스 40개(정확 8개). 밀집 수비를 상대로 하프스페이스 침투가 늘어나는지 볼 것.",
+    "골키퍼 리스크: 선덜랜드전 동점골 장면처럼 후방 실수가 반복되는지.",
+    "체력: 12월에만 리그·UCL·컵이 몰려 있어 로테이션 폭이 커질 가능성. 이라올라도 경기 후 피로를 직접 언급했다."
+  ],
+  "howToWatch": "국내에서는 프리미어리그를 쿠팡플레이가 독점 중계(2025-26 시즌부터 6시즌)하고, 2026-27 챔피언스리그는 SPOTV NOW에서 볼 수 있다.",
+  "sources": [
+    { "title": "Liverpool FC — Andoni Iraola press conference (Sunderland)", "url": "https://www.liverpoolfc.com/news/andoni-iraola-press-conference-sunderland-premier-league" },
+    { "title": "TNT Sports — Liverpool 2-1 Sunderland", "url": "https://www.tntsports.co.uk/football/premier-league/2026-2027/liverpool-sunderland_mtc21883067/live-commentary.shtml" },
+    { "title": "ESPN — Liverpool v Sunderland match stats", "url": "https://www.espn.com/soccer/match/_/gameId/401879219/sunderland-liverpool" },
+    { "title": "ESPN — Liverpool 2026-27 results", "url": "https://www.espn.com/soccer/team/results/_/id/364/liverpool" },
+    { "title": "Sky Sports — Iraola appointed Liverpool head coach", "url": "https://www.skysports.com/football/news/11669/13550174/andoni-iraola-liverpool-appoint-former-bournemouth-boss" },
+    { "title": "Sky Sports — Liverpool live blog (Anfield record)", "url": "https://www.skysports.com/football/live-blog/13025501/liverpool-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts" },
+    { "title": "Liverpool FC — How it stands: Champions League knockout stages", "url": "https://www.liverpoolfc.com/news/how-it-stands-what-liverpool-need-to-reach-champions-league-knockout-stages" },
+    { "title": "AP via Ahram Online — Barcola joins Liverpool", "url": "https://english.ahram.org.eg/News/575631.aspx" },
+    { "title": "The Hard Tackle — Liverpool summer window 2026 verdict", "url": "https://thehardtackle.com/opinion/liverpool-summer-transfer-window-2026-verdict-tht-opinions/?noamp=mobile" },
+    { "title": "WikiDocs — 2026-27 국내 해외축구 중계 정리", "url": "https://wikidocs.net/blog/@mythos/38383/" }
+  ]
+}

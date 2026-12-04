@@ -1,0 +1,399 @@
+// =====================================================================
+//  BIGFAN OF LIVERPOOL — main
+// =====================================================================
+import { CONFIG, DATA_URLS } from './config.js';
+import { $, $$, esc, kst, kstFull, kstDate, kstTime, timeAgo, tierBadge, KIND, toast, store, compClass, teamLabel } from './ui.js';
+import { initKop } from './anfield.js';
+import { pitchSVG } from './pitch.js';
+import { createBootroom } from './bootroom.js';
+
+const state = {
+  news: null, matches: null, live: null, standings: null, players: null, reactions: null, meta: null,
+  briefing: null, tactics: null, sources: null,
+};
+const detailCache = new Map();
+const ui = { newsFilter: 'all', newsLimit: 30, compFilter: 'all', mview: 'results', table: 'eng.1', sortKey: 'pts', sortDir: -1 };
+const lastSeen = store.get('bfl.lastSeen', 0);
+
+// ------------------------------------------------------------------ loading
+async function loadData(name) {
+  for (const url of DATA_URLS(name)) {
+    try { const r = await fetch(url, { cache: 'no-store' }); if (r.ok) return await r.json(); } catch { /* 다음 후보 */ }
+  }
+  return null;
+}
+async function loadLocal(path) {
+  try { const r = await fetch(`${path}?v=${Date.now() >> 16}`); return r.ok ? await r.json() : null; } catch { return null; }
+}
+async function loadDetail(id) {
+  if (detailCache.has(id) && Date.now() - detailCache.get(id).t < 120_000) return detailCache.get(id).d;
+  const d = await loadData(`match/${id}.json`);
+  if (d) detailCache.set(id, { d, t: Date.now() });
+  return d;
+}
+
+// ------------------------------------------------------------------ hero scoreboard
+let countdownTimer = null;
+function renderScoreboard() {
+  const box = $('#scoreboard');
+  const live = state.live?.live;
+  const ms = state.matches?.matches || [];
+  const next = state.live?.next || ms.find((m) => m.status.state === 'pre' && new Date(m.date) > Date.now() - 3 * 36e5);
+  clearInterval(countdownTimer);
+  const status = $('#status');
+  if (live) {
+    status.className = 'status-pill live'; status.querySelector('span').textContent = 'LIVE';
+    const evs = (live.detail?.events || []).filter((e) => e.scoring || /card/i.test(e.type)).slice(-4);
+    box.innerHTML = `
+      <div class="sb-top"><span class="comp">${esc(live.compKo)}</span><span class="sb-live"><i></i>LIVE ${esc(live.status.clock || live.status.short || '')}</span></div>
+      <div class="sb-main">
+        <div class="sb-team home ${live.home.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(live.home)}</div>
+        <div class="sb-score">${live.home.score ?? 0} - ${live.away.score ?? 0}</div>
+        <div class="sb-team away ${live.away.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(live.away)}</div>
+      </div>
+      <div class="sb-bottom"><span>📍 ${esc(live.venue || '')}</span><a href="#" data-open="${live.id}" style="color:var(--gold)">경기 상세 →</a></div>
+      ${evs.length ? `<div class="sb-events">${evs.map((e) => `<span>${e.scoring ? '⚽' : '🟨'} ${esc(e.min)} ${esc(e.players[0] || '')}</span>`).join('')}</div>` : ''}`;
+    return;
+  }
+  const upd = state.meta?.updated;
+  status.className = `status-pill ${upd && Date.now() - new Date(upd) < 40 * 6e4 ? 'ok' : ''}`;
+  status.querySelector('span').textContent = upd ? `업데이트 ${timeAgo(upd)}` : '데이터 대기 중';
+  if (!next) {
+    const last = ms.filter((m) => m.status.completed).slice(-1)[0];
+    box.innerHTML = last ? scoreboardFinal(last) : `<div class="sb-top"><span class="comp">MY ANFIELD</span><span>첫 데이터 수집을 기다리는 중</span></div><div class="sb-main"><div class="sb-team home lfc">LIVERPOOL</div><div class="sb-count">YNWA</div><div class="sb-team away">—</div></div>`;
+    return;
+  }
+  const tick = () => {
+    const diff = new Date(next.date) - Date.now();
+    const d = Math.max(0, Math.floor(diff / 864e5));
+    const h = Math.max(0, Math.floor((diff % 864e5) / 36e5));
+    const m = Math.max(0, Math.floor((diff % 36e5) / 6e4));
+    const s = Math.max(0, Math.floor((diff % 6e4) / 1000));
+    const el = $('#sbCount');
+    if (el) el.innerHTML = diff > 0 ? `${d > 0 ? `<small>D-</small>${d} ` : ''}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : 'KICK-OFF!';
+  };
+  box.innerHTML = `
+    <div class="sb-top"><span class="comp">NEXT · ${esc(next.compKo)}</span><span>${esc(next.venue || '')}</span></div>
+    <div class="sb-main">
+      <div class="sb-team home ${next.home.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(next.home)}</div>
+      <div class="sb-count" id="sbCount">--:--</div>
+      <div class="sb-team away ${next.away.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(next.away)}</div>
+    </div>
+    <div class="sb-bottom"><span>🇰🇷 ${esc(kstFull(next.date))} KST</span><span>${next.isHome ? '🏟️ 홈' : '✈️ 원정'}</span></div>`;
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+function scoreboardFinal(m) {
+  return `<div class="sb-top"><span class="comp">FULL TIME · ${esc(m.compKo)}</span><span>${esc(kstDate(m.date))}</span></div>
+    <div class="sb-main"><div class="sb-team home ${m.home.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(m.home)}</div>
+    <div class="sb-score">${m.home.score} - ${m.away.score}</div><div class="sb-team away ${m.away.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(m.away)}</div></div>`;
+}
+
+// ------------------------------------------------------------------ ticker
+function renderTicker() {
+  const items = (state.news?.items || []).filter((n) => ['official', 't1', 't2', 'kr'].includes(n.tier)).slice(0, 14);
+  if (!items.length) return;
+  const html = items.map((n) => `<a href="${esc(n.link)}" target="_blank" rel="noopener"><b>${esc(n.source)}</b>${esc(n.title)}</a>`).join('');
+  $('#ticker').innerHTML = html + html;
+}
+
+// ------------------------------------------------------------------ briefing
+function renderBriefing() {
+  const b = state.briefing;
+  if (!b) { $('#briefingBox').innerHTML = '<div class="empty">브리핑 파일을 찾지 못했어요.</div>'; return; }
+  $('#briefingBox').innerHTML = `
+    <article class="programme">
+      <div class="masthead"><div><div class="ed">${esc(b.edition)}</div><div class="mt">THE MATCHDAY PROGRAMME</div></div>
+        <div class="ed">${esc(kstFull(b.updated))} 작성 · by ${esc(b.author)}</div></div>
+      <div class="body">
+        <h3 class="hl">${esc(b.headline)}</h3>
+        <p class="lead">${esc(b.lead)}</p>
+        <div class="pcards">${b.cards.map((c) => `<div class="pc"><div class="pt">${esc(c.tag)}</div><h4>${esc(c.title)}</h4><p>${esc(c.body)}</p></div>`).join('')}</div>
+        <div class="cols">
+          <div class="box"><h5>다가오는 일정 (KST)</h5><table>${b.fixtures.map((f) => `<tr><td class="k">${esc(f.kst)}</td><td><b>${esc(f.match)}</b><br/><span style="font-size:12px;color:#666">${esc(f.comp)} · ${esc(f.venue)}</span></td></tr>`).join('')}</table></div>
+          <div class="box"><h5>관전 포인트 (Claude의 시선)</h5><ul class="wp">${b.watchPoints.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
+            <h5 style="margin-top:12px">한국에서 보기</h5><p style="margin:0;font-size:14px">${esc(b.howToWatch)}</p></div>
+        </div>
+        <div class="src"><b>출처</b> · ${b.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div>
+        <div class="sign"><img src="assets/img/emblem.svg" width="28" height="28" alt=""/> 이 브리핑은 실시간 데이터와 달리 작성 시점 기준입니다. "브리핑 업데이트해줘"라고 요청하면 최신으로 다시 씁니다.</div>
+      </div>
+    </article>`;
+}
+
+// ------------------------------------------------------------------ matches
+function renderMatches() {
+  const all = state.matches?.matches || [];
+  if (!all.length) { $('#matchList').innerHTML = '<div class="empty">첫 수집이 끝나면 일정이 표시돼요. (GitHub Actions가 15분마다 실행)</div>'; return; }
+  const done = all.filter((m) => m.status.completed && m.comp !== 'club.friendly');
+  $('#formGuide').innerHTML = '<span class="note" style="margin-right:4px">FORM</span>' + done.slice(-6).map((m) => `<span class="fg ${m.result}" data-open="${m.id}" title="${esc(m.opp.short)} ${m.home.score}-${m.away.score}">${m.result}</span>`).join('');
+  const lg = all.filter((m) => m.comp === 'eng.1' && m.status.completed);
+  const w = lg.filter((m) => m.result === 'W').length, d = lg.filter((m) => m.result === 'D').length, l = lg.filter((m) => m.result === 'L').length;
+  const gf = lg.reduce((n, m) => n + (m.isHome ? m.home.score : m.away.score), 0);
+  const ga = lg.reduce((n, m) => n + (m.isHome ? m.away.score : m.home.score), 0);
+  const rank = (state.standings?.['eng.1']?.tables?.[0]?.entries || []).find((e) => e.id === CONFIG.teamId);
+  $('#seasonLine').innerHTML = [
+    [rank ? `${rank.rank}위` : (state.matches.team?.standing || '-'), '리그 순위'],
+    [`${w}-${d}-${l}`, '리그 승-무-패'], [`${w * 3 + d}`, '승점'], [`${gf - ga > 0 ? '+' : ''}${gf - ga}`, `득실차 (${gf}득 ${ga}실)`],
+    [`${done.filter((m) => m.result === 'W').length}/${done.length}`, '전 대회 승리'],
+  ].map(([b, s]) => `<div class="stat-pill"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const upcoming = all.filter((m) => m.status.state !== 'post' && !m.status.completed).slice(0, 4);
+  $('#nextCards').innerHTML = upcoming.map((m) => `
+    <div class="ncard" data-open="${m.id}"><span class="comp-badge ${compClass(m.comp)}">${esc(m.compKo)}</span>
+      <div class="vs">${m.isHome ? 'vs' : '@'} ${esc(m.opp.short)}</div>
+      <div class="kst">${esc(kst(m.date))}</div><div class="venue">${esc(m.venue || '')} · ${m.isHome ? '홈' : '원정'}</div></div>`).join('');
+  const comps = [...new Set(all.map((m) => m.comp))];
+  $('#compChips').innerHTML = [['all', '전체'], ...comps.map((c) => [c, all.find((m) => m.comp === c).compKo])]
+    .map(([k, l]) => `<button class="chip ${ui.compFilter === k ? 'on' : ''}" data-comp="${k}">${esc(l)}</button>`).join('');
+  let list = all.filter((m) => ui.compFilter === 'all' || m.comp === ui.compFilter);
+  list = ui.mview === 'results' ? list.filter((m) => m.status.completed || m.status.state === 'in').reverse() : list.filter((m) => !m.status.completed);
+  $('#matchList').innerHTML = list.length ? list.map(matchRow).join('') : '<div class="empty">해당하는 경기가 없어요.</div>';
+}
+function matchRow(m) {
+  const pre = !m.status.completed && m.status.state !== 'in';
+  const sc = pre ? `<div class="sc pre">${esc(kstTime(m.date))}</div>` : `<div class="sc">${m.home.score ?? 0} - ${m.away.score ?? 0}</div>`;
+  return `<div class="mrow" data-open="${m.id}">
+    <div class="when"><b>${esc(kstDate(m.date))}</b>${esc(m.compShort)}</div>
+    <div class="t home ${m.home.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(m.home)}</div>${sc}
+    <div class="t away ${m.away.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(m.away)}</div>
+    <div class="meta">${m.status.state === 'in' ? '<span class="sb-live" style="font-size:12px"><i></i>LIVE</span>' : m.result ? `<span class="res ${m.result}">${m.result}</span>` : esc(m.venue || '')}${m.note ? `<br/><span>${esc(m.note)}</span>` : ''}</div>
+  </div>`;
+}
+
+// ------------------------------------------------------------------ match drawer
+async function openMatch(id) {
+  const m = (state.matches?.matches || []).find((x) => x.id === id);
+  if (!m) return;
+  const dr = $('#drawer');
+  dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  $('#drawerHead').innerHTML = `<span class="comp-badge ${compClass(m.comp)}">${esc(m.compKo)}</span> <span class="note">${esc(kstFull(m.date))} KST · ${esc(m.venue || '')}</span>
+    <div class="big-score"><div class="tn home ${m.home.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(m.home)}</div>
+    <div class="s">${m.status.completed || m.status.state === 'in' ? `${m.home.score} - ${m.away.score}` : 'VS'}</div><div class="tn">${teamLabel(m.away)}</div></div>
+    ${m.note ? `<p class="note" style="text-align:center;margin:4px 0 0">${esc(m.note)}</p>` : ''}`;
+  const body = $('#drawerBody');
+  body.innerHTML = '<div class="empty">경기 상세를 불러오는 중…</div>';
+  if (!m.status.completed && m.status.state !== 'in') {
+    const h2h = (state.matches.matches || []).filter((x) => x.opp.id === m.opp.id && x.status.completed && x.id !== m.id);
+    const news = (state.news?.items || []).filter((n) => new RegExp(m.opp.short, 'i').test(n.title)).slice(0, 8);
+    body.innerHTML = `<div><h4>프리뷰</h4><p>${esc(kstFull(m.date))} KST 킥오프 · ${m.isHome ? '안필드 홈 경기' : '원정 경기'}</p>
+      ${h2h.length ? `<p class="note">이번 시즌 맞대결: ${h2h.map((x) => `${esc(x.compShort)} ${x.home.score}-${x.away.score}`).join(', ')}</p>` : ''}</div>
+      <div><h4>관련 최신 기사</h4>${news.map(reactItem).join('') || '<div class="empty">아직 관련 기사가 없어요.</div>'}</div>
+      <a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">ESPN에서 보기 ↗</a>`;
+    return;
+  }
+  const d = await loadDetail(id);
+  const side = m.isHome ? 'home' : 'away';
+  const re = state.reactions?.matches?.[id];
+  const statsHtml = (d?.stats || []).filter((s) => ['possessionPct', 'totalShots', 'shotsOnTarget', 'wonCorners', 'passPct', 'totalPasses', 'totalCrosses', 'effectiveTackles', 'interceptions', 'saves', 'foulsCommitted', 'yellowCards'].includes(s.key)).map((s) => {
+    const h = s.home ?? 0, a = s.away ?? 0, t = h + a || 1;
+    const unit = s.key === 'possessionPct' || s.key === 'passPct' ? '%' : '';
+    return `<div class="sbar"><div class="lbl">${esc(s.label)}</div><span class="v">${h}${unit}</span><div class="tr"><span class="h" style="width:${(h / t) * 100}%"></span><span class="a" style="width:${(a / t) * 100}%"></span></div><span class="v r">${a}${unit}</span></div>`;
+  }).join('');
+  const xg = d?.xg && d.xg.home != null ? `<p class="note">xG(기대득점, ESPN 선수 합산): ${d.xg.home} - ${d.xg.away}</p>` : '';
+  const evs = (d?.events || []).filter((e) => e.scoring || /card|substitution|penalty|var/i.test(`${e.type} ${e.typeText}`));
+  const icon = (e) => e.scoring ? '⚽' : /red/i.test(e.typeText) ? '🟥' : /yellow/i.test(e.typeText) ? '🟨' : /sub/i.test(e.typeText) ? '🔁' : /var/i.test(e.typeText) ? '📺' : '•';
+  const lfcTeamId = CONFIG.teamId;
+  const timeline = evs.map((e) => `<li class="${e.teamId === lfcTeamId ? 'lfc' : ''}"><span class="m">${esc(e.min)}</span><span>${icon(e)}</span><span class="p">${esc(e.text || e.players.join(', '))}</span></li>`).join('');
+  const lineup = (sd) => (d?.lineups?.[sd] || []).filter((p) => p.starter || p.subIn).map((p) => `<div style="font-size:13px;padding:3px 0;${p.starter ? '' : 'color:var(--muted)'}">${p.jersey ? `<span class="av" style="width:22px;height:22px;font-size:12px;${sd === side ? '' : 'background:#1d2430'}">${esc(p.jersey)}</span>` : ''}${esc(p.name)} <span class="pos">${esc(p.pos || '')}</span>${p.g ? ' ⚽'.repeat(Math.min(p.g, 3)) : ''}${p.a ? ' 🅰️' : ''}${p.yc ? ' 🟨' : ''}${p.rc ? ' 🟥' : ''}${p.subIn ? ' ↑' : ''}${p.subOut ? ' ↓' : ''}</div>`).join('');
+  const bucketsKo = { ratings: '평점', press: '감독·선수 코멘트', pundit: '전문가·해설', analysis: '분석', report: '경기 리포트', video: '영상', korean: '국내 반응', fans: '팬 여론' };
+  const byId = Object.fromEntries((re?.items || []).map((n) => [n.id, n]));
+  const reactHtml = re && re.count ? Object.entries(re.buckets).filter(([, ids]) => ids.length).map(([k, ids]) => `
+    <div class="react-group"><div class="rg">${esc(bucketsKo[k] || k)} · ${ids.length}</div>${ids.slice(0, 6).map((i) => byId[i]).filter(Boolean).map(reactItem).join('')}</div>`).join('')
+    : '<div class="empty">경기 후 반응 기사를 모으는 중이에요. 보통 종료 후 1~6시간 사이에 채워집니다.</div>';
+  body.innerHTML = `
+    ${d?.article?.headline ? `<div class="card"><b>${esc(d.article.headline)}</b><p class="note" style="margin:4px 0 0">${esc(d.article.description || '')}</p></div>` : ''}
+    <div><h4>MATCH STATS</h4>${statsHtml || '<div class="empty">스탯 준비 중</div>'}${xg}</div>
+    <div><h4>타임라인</h4><ul class="timeline">${timeline || '<li><span></span><span></span><span class="note">이벤트 없음</span></li>'}</ul></div>
+    <div><h4>포메이션</h4><div class="pitch-wrap">${pitchSVG(d, side)}</div></div>
+    <div class="grid g2"><div><h4>${teamLabel(m.home)}</h4>${lineup('home')}</div><div><h4>${teamLabel(m.away)}</h4>${lineup('away')}</div></div>
+    <div><h4>경기 후 반응 ${re?.count ? `(${re.count})` : ''}</h4>${reactHtml}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red" id="toBoot">🧠 이 경기 내 관전평 쓰기</button><a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">ESPN ↗</a></div>`;
+  $('#toBoot')?.addEventListener('click', () => { closeDrawer(); boot.focus(id); });
+}
+function reactItem(n) {
+  return `<a class="react-item" href="${esc(n.link)}" target="_blank" rel="noopener">${tierBadge(n.tier)} ${esc(n.title)}<small>${esc(n.source)} · ${timeAgo(n.published)}</small></a>`;
+}
+function closeDrawer() {
+  const dr = $('#drawer');
+  dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+// ------------------------------------------------------------------ news
+const NEWS_FILTERS = [
+  ['all', '전체', () => true],
+  ['insider', '인사이더', (n) => n.kinds.includes('insider')],
+  ['official', '공식', (n) => n.tier === 'official'],
+  ['analysis', '분석·전술', (n) => n.kinds.includes('analysis') || n.kinds.includes('tactics')],
+  ['pundit', '전문가', (n) => n.kinds.includes('pundit')],
+  ['ratings', '평점', (n) => n.kinds.includes('ratings')],
+  ['press', '기자회견', (n) => n.kinds.includes('press')],
+  ['video', '영상', (n) => !!n.video || n.kinds.includes('video')],
+  ['transfer', '이적', (n) => n.kinds.includes('transfer')],
+  ['injury', '부상', (n) => n.kinds.includes('injury')],
+  ['kr', '🇰🇷 한국', (n) => n.lang === 'ko'],
+  ['community', '팬 여론', (n) => n.tier === 'community'],
+];
+function renderNews() {
+  const items = state.news?.items || [];
+  const q = $('#newsSearch').value.trim().toLowerCase();
+  const trusted = $('#trustedOnly').checked;
+  $('#newsChips').innerHTML = NEWS_FILTERS.map(([k, l, f]) => `<button class="chip ${ui.newsFilter === k ? 'on' : ''}" data-nf="${k}">${l}<span class="n">${items.filter(f).length}</span></button>`).join('');
+  const f = NEWS_FILTERS.find((x) => x[0] === ui.newsFilter)[2];
+  let list = items.filter(f);
+  if (trusted) list = list.filter((n) => ['official', 't1', 't2'].includes(n.tier));
+  if (q) list = list.filter((n) => `${n.title} ${n.summary} ${n.source}`.toLowerCase().includes(q));
+  $('#newsList').innerHTML = list.length ? list.slice(0, ui.newsLimit).map(newsCard).join('') : '<div class="empty">조건에 맞는 소식이 없어요.</div>';
+  $('#newsMore').style.display = list.length > ui.newsLimit ? '' : 'none';
+  // insider radar
+  const people = state.sources?.people || [];
+  const since = Date.now() - 10 * 864e5;
+  $('#radar').innerHTML = people.filter((p) => items.some((n) => n.person === p.id)).concat(people.filter((p) => !items.some((n) => n.person === p.id))).slice(0, 6).map((p) => {
+    const mine = items.filter((n) => n.person === p.id && new Date(n.published) > since);
+    return `<div class="r"><div class="nm"><span>${esc(p.ko)} ${tierBadge(p.tier)}</span><span class="cnt">${mine.length}</span></div>
+      <span class="note">${esc(p.outlet)}</span>${mine[0] ? `<a href="${esc(mine[0].link)}" target="_blank" rel="noopener">${esc(mine[0].title)}</a>` : '<span class="note" style="display:block;margin-top:4px">최근 언급 없음</span>'}</div>`;
+  }).join('');
+}
+function newsCard(n) {
+  const isNew = new Date(n.published).getTime() > lastSeen && lastSeen > 0;
+  const kinds = n.kinds.filter((k) => KIND[k] && k !== 'news').slice(0, 3).map((k) => `<span class="tag">${KIND[k]}</span>`).join('');
+  const thumb = n.video ? `<a class="yt" href="${esc(n.link)}" target="_blank" rel="noopener" aria-label="영상 보기"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(n.video)}/mqdefault.jpg" alt=""/></a>` : '';
+  return `<article class="card ncard2 tier-${esc(n.tier)}">${isNew ? '<span class="new">NEW</span>' : ''}
+    <div class="top">${tierBadge(n.tier)}<span class="src">${esc(n.source)}</span><span>· ${timeAgo(n.published)}</span>${n.lang === 'ko' ? '<span>🇰🇷</span>' : ''}</div>
+    ${thumb}<h3><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a></h3>
+    ${n.summary ? `<p>${esc(n.summary)}</p>` : ''}<div>${kinds}</div></article>`;
+}
+
+// ------------------------------------------------------------------ stats
+function renderStats() {
+  const P = state.players?.players || [];
+  if (!P.length) { $('#leaders').innerHTML = '<div class="empty">선수 데이터 수집 대기 중</div>'; return; }
+  const isFpl = state.players.source === 'FPL';
+  $('#statsDesc').textContent = isFpl ? `프리미어리그 공식 판타지(FPL) 데이터 · ${state.players.gw?.name || ''} 기준 리그 누적 기록 + 부상/결장 정보` : 'ESPN 스쿼드 정보 (FPL 연결 실패 시 대체)';
+  if (isFpl) {
+    const top = (k, l, fmt = (v) => v) => { const p = [...P].sort((a, b) => (b[k] ?? 0) - (a[k] ?? 0))[0]; return `<div class="leader"><div class="lb">${l}</div><div class="vv">${fmt(p[k] ?? 0)}</div><div class="nm">${esc(p.name)}</div><div class="jersey">${esc(p.jersey ?? '')}</div></div>`; };
+    $('#leaders').innerHTML = [top('g', '최다 득점'), top('a', '최다 도움'), top('xgi', '기대 공격포인트 xGI', (v) => v.toFixed(2)), top('min', '최다 출전(분)'), top('form', '최근 폼 (FPL)'), top('pts', 'FPL 포인트')].join('');
+  }
+  const cols = isFpl
+    ? [['name', '선수'], ['pos', '포지션'], ['min', '출전(분)'], ['starts', '선발'], ['g', '골'], ['a', '도움'], ['xg', 'xG'], ['xa', 'xA'], ['xgi', 'xGI'], ['cs', '클린시트'], ['yc', '경고'], ['form', '폼'], ['pts', 'FPL점수']]
+    : [['name', '선수'], ['pos', '포지션'], ['jersey', '번호'], ['age', '나이'], ['nat', '국적']];
+  if (!cols.some(([k]) => k === ui.sortKey)) ui.sortKey = cols[2][0];
+  const rows = [...P].sort((a, b) => { const x = a[ui.sortKey], y = b[ui.sortKey]; return (typeof x === 'string' ? String(x).localeCompare(y) : (x ?? -1) - (y ?? -1)) * ui.sortDir; });
+  $('#playerTable').innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th data-sort="${k}" class="${typeof P[0][k] === 'number' ? 'num' : ''} ${ui.sortKey === k ? 'sorted' : ''}">${l}${ui.sortKey === k ? (ui.sortDir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map((p) => `<tr>${cols.map(([k]) => k === 'name' ? `<td><span class="av">${esc(p.jersey ?? p.name?.[0] ?? '')}</span>${esc(p.name)}${p.status && p.status !== 'a' ? ' <span title="결장/불확실">🩹</span>' : ''}</td>` : `<td class="${typeof p[k] === 'number' ? 'num' : ''}">${esc(['xg', 'xa', 'xgi'].includes(k) && p[k] != null ? Number(p[k]).toFixed(2) : k === 'form' && p[k] != null ? Number(p[k]).toFixed(1) : p[k] ?? '-')}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const inj = P.filter((p) => p.news);
+  $('#injuries').innerHTML = inj.length ? inj.map((p) => `<div class="i ${p.status === 'i' || p.status === 's' || p.chance === 0 ? 'out' : ''}"><b>${esc(p.name)} ${p.chance != null ? `<span class="note">· 다음 경기 출전 가능성 ${p.chance}%</span>` : ''}</b>${esc(p.news)}<br/><span class="note">${p.newsAt ? timeAgo(p.newsAt) + ' 업데이트' : ''}</span></div>`).join('') : '<div class="empty">보고된 부상·결장 정보가 없어요. 🙌</div>';
+}
+
+// ------------------------------------------------------------------ league table
+function renderTable() {
+  const t = state.standings?.[ui.table]?.tables || [];
+  if (!t.length) { $('#leagueTable').innerHTML = '<tr><td class="empty">순위 데이터 대기 중</td></tr>'; return; }
+  const entries = t.flatMap((g) => g.entries);
+  const zoneColor = (e) => e.noteColor ? `#${e.noteColor.replace('#', '')}` : 'transparent';
+  $('#leagueTable').innerHTML = `<thead><tr><th>#</th><th>팀</th><th class="num">경기</th><th class="num">승</th><th class="num">무</th><th class="num">패</th><th class="num">득실</th><th class="num">승점</th></tr></thead>
+    <tbody>${entries.map((e) => `<tr class="${e.id === CONFIG.teamId ? 'lfc' : ''}"><td><span class="zone" style="background:${zoneColor(e)}"></span>${e.rank ?? ''}</td><td>${esc(e.short)}</td><td class="num">${e.p ?? ''}</td><td class="num">${e.w ?? ''}</td><td class="num">${e.d ?? ''}</td><td class="num">${e.l ?? ''}</td><td class="num">${e.gd > 0 ? '+' : ''}${e.gd ?? ''}</td><td class="num"><b>${e.pts ?? ''}</b></td></tr>`).join('')}</tbody>`;
+  const notes = [...new Map(entries.filter((e) => e.note).map((e) => [e.note, e.noteColor])).entries()];
+  $('#tableNote').innerHTML = notes.map(([n, c]) => `<span style="margin-right:12px"><span class="zone" style="background:#${String(c || '').replace('#', '')}"></span>${esc(n)}</span>`).join('') + ` · 업데이트 ${state.standings.updated ? timeAgo(state.standings.updated) : '-'}`;
+}
+
+// ------------------------------------------------------------------ sources
+function renderSources() {
+  const S = state.sources;
+  if (!S) return;
+  const news = state.news?.items || [];
+  $('#people').innerHTML = S.people.map((p) => {
+    const cnt = news.filter((n) => n.person === p.id).length;
+    return `<div class="card person"><div class="nm"><span>${esc(p.name)} <span class="ko">${esc(p.ko)}</span></span>${tierBadge(p.tier)}</div>
+      <div class="outlet">${esc(p.outlet)}${p.verified ? ` <span class="note">· 소속 확인 ${esc(p.verified)}</span>` : ''}</div><p>${esc(p.beat)}</p>
+      <div class="links">${p.x ? `<a href="https://x.com/${esc(p.x)}" target="_blank" rel="noopener">X @${esc(p.x)}</a>` : `<a href="https://x.com/search?q=${encodeURIComponent(p.name + ' Liverpool')}&f=user" target="_blank" rel="noopener">X에서 찾기</a>`}
+      <a href="https://news.google.com/search?q=${encodeURIComponent('"' + p.name + '" Liverpool')}" target="_blank" rel="noopener">최근 기사</a><span class="note">수집 ${cnt}건</span></div></div>`;
+  }).join('');
+  $('#directory').innerHTML = S.directory.map((g) => `<div class="dir-group"><h3>${esc(g.group)}</h3><div class="dir">${g.items.map((i) => `<a href="${esc(i.url)}" target="_blank" rel="noopener"><b>${esc(i.name)} ${tierBadge(i.tier)}</b><span>${esc(i.desc)}</span></a>`).join('')}</div></div>`).join('');
+  const H = state.meta?.health || {};
+  const feedName = Object.fromEntries(S.feeds.map((f) => [`feed:${f.id}`, f.name]));
+  const rows = Object.entries(H).sort(([a], [b]) => a.localeCompare(b));
+  $('#health').innerHTML = rows.length ? `<thead><tr><th>소스</th><th>상태</th><th class="num">수집</th><th>마지막 시도</th></tr></thead><tbody>${rows.map(([k, v]) => `<tr><td>${esc(feedName[k] || k)}</td><td><span class="dot ${v.ok ? 'ok' : 'bad'}"></span>${v.ok ? '정상' : esc(v.error || '실패')}</td><td class="num">${v.count ?? '-'}</td><td>${v.at ? timeAgo(v.at) : '-'}</td></tr>`).join('')}</tbody>`
+    : '<tr><td class="empty">첫 수집 후 각 소스의 상태가 표시돼요.</td></tr>';
+}
+
+// ------------------------------------------------------------------ boot
+const boot = createBootroom({ getState: () => state, loadDetail, openMatch });
+let kop;
+
+function renderAll() {
+  renderScoreboard(); renderTicker(); renderBriefing(); renderMatches(); renderNews();
+  renderStats(); renderTable(); renderSources(); boot.refresh();
+  $('#lastUpdated').textContent = state.meta?.updated ? `${kstFull(state.meta.updated)} KST` : '-';
+}
+
+async function refresh(first = false) {
+  const prevMeta = state.meta?.updated;
+  const prevLive = state.live?.live ? `${state.live.live.home.score}-${state.live.live.away.score}` : null;
+  const [meta, live] = await Promise.all([loadData('meta.json'), loadData('live.json')]);
+  state.live = live;
+  if (!first && meta?.updated === prevMeta) { renderScoreboard(); return; }
+  state.meta = meta;
+  const prevIds = new Set((state.news?.items || []).map((n) => n.id));
+  const [news, matches, standings, players, reactions] = await Promise.all(['news.json', 'matches.json', 'standings.json', 'players.json', 'reactions.json'].map(loadData));
+  Object.assign(state, { news, matches, standings, players, reactions });
+  if (!first && news) {
+    const fresh = news.items.filter((n) => !prevIds.has(n.id));
+    if (fresh.length) toast(`🔔 새 소식 <b>${fresh.length}건</b> 감지 — ${esc(fresh[0].source)}: ${esc(fresh[0].title.slice(0, 60))}`);
+  }
+  const nowLive = live?.live ? `${live.live.home.score}-${live.live.away.score}` : null;
+  if (prevLive && nowLive && prevLive !== nowLive) { kop?.celebrate(); toast(`⚽ 골! ${nowLive}`); }
+  renderAll();
+}
+
+async function main() {
+  kop = initKop($('#kop'));
+  const [briefing, tactics, sources] = await Promise.all([loadLocal('content/briefing.json'), loadLocal('content/tactics.json'), loadLocal('config/sources.json')]);
+  Object.assign(state, { briefing, tactics, sources });
+  await refresh(true);
+  if (!state.meta) toast('자동 수집 데이터가 아직 없어요. 첫 GitHub Actions 실행 후 채워집니다.', 6000);
+  store.set('bfl.lastSeen', Date.now());
+  const loop = async () => {
+    try { await refresh(false); } catch (e) { console.warn(e); }
+    setTimeout(loop, state.live?.live ? CONFIG.livePollMs : CONFIG.pollMs);
+  };
+  setTimeout(loop, CONFIG.pollMs);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
+}
+
+// ------------------------------------------------------------------ events
+document.addEventListener('click', (e) => {
+  const open = e.target.closest('[data-open]');
+  if (open) { e.preventDefault(); openMatch(open.dataset.open); return; }
+  if (e.target.closest('[data-close]')) { closeDrawer(); return; }
+  const nf = e.target.closest('[data-nf]');
+  if (nf) { ui.newsFilter = nf.dataset.nf; ui.newsLimit = 30; renderNews(); return; }
+  const cp = e.target.closest('[data-comp]');
+  if (cp) { ui.compFilter = cp.dataset.comp; renderMatches(); return; }
+  const mv = e.target.closest('[data-mview]');
+  if (mv) { ui.mview = mv.dataset.mview; $$('[data-mview]').forEach((b) => b.classList.toggle('on', b === mv)); renderMatches(); return; }
+  const tb = e.target.closest('[data-table]');
+  if (tb) { ui.table = tb.dataset.table; $$('[data-table]').forEach((b) => b.classList.toggle('on', b === tb)); renderTable(); return; }
+  const th = e.target.closest('th[data-sort]');
+  if (th) { const k = th.dataset.sort; ui.sortDir = ui.sortKey === k ? -ui.sortDir : -1; ui.sortKey = k; renderStats(); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+$('#newsSearch').addEventListener('input', () => { ui.newsLimit = 30; renderNews(); });
+$('#trustedOnly').addEventListener('change', renderNews);
+$('#newsMore').addEventListener('click', () => { ui.newsLimit += 30; renderNews(); });
+$('#kopMode').addEventListener('click', (e) => {
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', String(on));
+  $('#home').classList.toggle('kop-on', on);
+  kop?.setMosaic(on, 'YNWA');
+  if (on) { toast('🧣 Kop이 카드섹션을 펼칩니다…'); $('#home').scrollIntoView({ behavior: 'smooth' }); }
+});
+// 스크롤 등장 애니메이션 + 현재 섹션 표시
+const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) en.target.classList.add('in'); }), { threshold: 0.12 });
+$$('.reveal').forEach((el) => io.observe(el));
+const navIO = new IntersectionObserver((ents) => ents.forEach((en) => {
+  if (en.isIntersecting) $$('#nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${en.target.id}`));
+}), { rootMargin: '-45% 0px -50% 0px' });
+$$('main section[id]').forEach((s) => navIO.observe(s));
+
+main();

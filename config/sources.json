@@ -1,0 +1,112 @@
+{
+  "_note": "수집 소스 설정. 피드가 계속 실패하면 enabled:false 로 끄거나 url/q 를 바꾸세요. tier: official > t1 > t2 > t3 > fan / kr(한국) / community. 2026-12-04 최초 구성.",
+  "team": {
+    "espnId": "364",
+    "name": "Liverpool",
+    "fplName": "Liverpool"
+  },
+  "competitions": [
+    { "slug": "eng.1", "ko": "프리미어리그", "short": "PL" },
+    { "slug": "uefa.champions", "ko": "챔피언스리그", "short": "UCL" },
+    { "slug": "eng.league_cup", "ko": "카라바오컵", "short": "EFL컵" },
+    { "slug": "eng.fa", "ko": "FA컵", "short": "FA컵" },
+    { "slug": "club.friendly", "ko": "친선경기", "short": "친선" }
+  ],
+  "blockedPublishers": ["The Sun", "The Sun (UK)", "Sun Sport", "thesun.co.uk"],
+  "publisherTiers": {
+    "BBC": "t1", "BBC Sport": "t1", "BBC News": "t1",
+    "The Athletic": "t1", "The New York Times": "t1", "The Times": "t1",
+    "The Guardian": "t2", "Liverpool Echo": "t2", "The Telegraph": "t2", "Sky Sports": "t2",
+    "The Independent": "t2", "PA Media": "t2", "Reuters": "t2", "AP News": "t2", "Liverpool FC": "official",
+    "ESPN": "t3", "Goal.com": "t3", "GOAL": "t3", "Daily Mail": "t3", "Mail Online": "t3", "Football365": "t3",
+    "This Is Anfield": "fan", "Empire of the Kop": "fan", "Liverpool.com": "t3",
+    "Mirror": "t4", "Daily Express": "t4", "Express": "t4", "TEAMtalk": "t4", "CaughtOffside": "t4", "Daily Star": "t4"
+  },
+  "feeds": [
+    { "id": "bbc-lfc", "name": "BBC Sport · Liverpool", "type": "rss", "url": "https://feeds.bbci.co.uk/sport/football/teams/liverpool/rss.xml", "lang": "en", "tier": "t1", "kind": "news" },
+    { "id": "guardian-lfc", "name": "The Guardian · Liverpool", "type": "rss", "url": "https://www.theguardian.com/football/liverpool/rss", "lang": "en", "tier": "t2", "kind": "news" },
+    { "id": "echo-lfc", "name": "Liverpool Echo", "type": "rss", "url": "https://www.liverpoolecho.co.uk/all-about/liverpool-fc?service=rss", "lang": "en", "tier": "t2", "kind": "news" },
+    { "id": "sky-lfc", "name": "Sky Sports · Liverpool", "type": "rss", "url": "https://www.skysports.com/rss/11669", "lang": "en", "tier": "t2", "kind": "news" },
+    { "id": "tia", "name": "This Is Anfield", "type": "rss", "url": "https://www.thisisanfield.com/feed/", "lang": "en", "tier": "fan", "kind": "news" },
+    { "id": "lfc-official", "name": "Liverpool FC 공식", "type": "gnews", "q": "site:liverpoolfc.com", "lang": "en", "tier": "official", "kind": "official" },
+    { "id": "athletic-lfc", "name": "The Athletic", "type": "gnews", "q": "Liverpool site:nytimes.com/athletic", "lang": "en", "tier": "t1", "kind": "analysis" },
+    { "id": "gnews-en", "name": "Google News (EN)", "type": "gnews", "q": "\"Liverpool\" (Iraola OR Anfield OR Reds) when:2d", "lang": "en", "tier": "auto", "kind": "news" },
+    { "id": "gnews-ko", "name": "구글 뉴스 (한국어)", "type": "gnews", "q": "리버풀 (이라올라 OR 프리미어리그 OR 챔피언스리그 OR 안필드 OR 리버풀FC) when:3d", "lang": "ko", "tier": "kr", "kind": "news" },
+    { "id": "ko-ratings", "name": "국내 평점·리뷰", "type": "gnews", "q": "리버풀 (평점 OR 이라올라 감독 OR 경기 후) when:4d", "lang": "ko", "tier": "kr", "kind": "ratings" },
+
+    { "id": "ins-joyce", "name": "Paul Joyce (The Times)", "type": "gnews", "q": "\"Paul Joyce\" Liverpool when:10d", "lang": "en", "tier": "t1", "kind": "insider", "person": "joyce" },
+    { "id": "ins-ornstein", "name": "David Ornstein (The Athletic)", "type": "gnews", "q": "\"Ornstein\" Liverpool when:10d", "lang": "en", "tier": "t1", "kind": "insider", "person": "ornstein" },
+    { "id": "ins-pearce", "name": "James Pearce (The Athletic)", "type": "gnews", "q": "\"James Pearce\" Liverpool when:10d", "lang": "en", "tier": "t1", "kind": "insider", "person": "pearce" },
+    { "id": "ins-romano", "name": "Fabrizio Romano", "type": "gnews", "q": "\"Fabrizio Romano\" Liverpool when:10d", "lang": "en", "tier": "t2", "kind": "insider", "person": "romano" },
+    { "id": "ins-doyle", "name": "Ian Doyle (Liverpool Echo)", "type": "gnews", "q": "\"Ian Doyle\" Liverpool when:10d", "lang": "en", "tier": "t2", "kind": "insider", "person": "doyle" },
+    { "id": "ins-reddy", "name": "Melissa Reddy (Sky Sports News)", "type": "gnews", "q": "\"Melissa Reddy\" Liverpool when:10d", "lang": "en", "tier": "t2", "kind": "insider", "person": "reddy" },
+    { "id": "pundits", "name": "전문가·해설위원 코멘트", "type": "gnews", "q": "Liverpool (Carragher OR Neville OR Keane OR Shearer OR \"Micah Richards\" OR Souness OR Lineker) when:4d", "lang": "en", "tier": "t3", "kind": "pundit" },
+
+    { "id": "reddit-lfc", "name": "r/LiverpoolFC", "type": "rss", "url": "https://www.reddit.com/r/LiverpoolFC/.rss", "lang": "en", "tier": "community", "kind": "community" },
+
+    { "id": "yt-lfc", "name": "Liverpool FC (YouTube)", "type": "youtube", "handle": "@LiverpoolFC", "search": "Liverpool FC official", "lang": "en", "tier": "official", "kind": "video" },
+    { "id": "yt-taw", "name": "The Anfield Wrap", "type": "youtube", "handle": "@TheAnfieldWrap", "search": "The Anfield Wrap", "lang": "en", "tier": "fan", "kind": "video" },
+    { "id": "yt-redmen", "name": "The Redmen TV", "type": "youtube", "handle": "@TheRedmenTV", "search": "The Redmen TV", "lang": "en", "tier": "fan", "kind": "video" },
+    { "id": "yt-tifo", "name": "Tifo Football", "type": "youtube", "search": "Tifo Football", "lang": "en", "tier": "t2", "kind": "analysis", "filter": true },
+    { "id": "yt-sky", "name": "Sky Sports Premier League", "type": "youtube", "search": "Sky Sports Premier League", "lang": "en", "tier": "t2", "kind": "pundit", "filter": true },
+    { "id": "yt-saechuk", "name": "새벽의 축구 전문가", "type": "youtube", "search": "새벽의 축구 전문가", "lang": "ko", "tier": "kr", "kind": "video", "filter": true },
+    { "id": "yt-esta", "name": "이스타TV", "type": "youtube", "search": "이스타TV", "lang": "ko", "tier": "kr", "kind": "video", "filter": true },
+    { "id": "yt-kimjinjja", "name": "김진짜", "type": "youtube", "search": "김진짜 축구", "lang": "ko", "tier": "kr", "kind": "video", "filter": true },
+    { "id": "yt-dalsu", "name": "달수네라이브", "type": "youtube", "search": "달수네라이브", "lang": "ko", "tier": "kr", "kind": "video", "filter": true },
+    { "id": "yt-coupang", "name": "쿠팡플레이 스포츠", "type": "youtube", "search": "쿠팡플레이 스포츠", "lang": "ko", "tier": "kr", "kind": "video", "filter": true }
+  ],
+  "people": [
+    { "id": "joyce", "name": "Paul Joyce", "ko": "폴 조이스", "outlet": "The Times", "tier": "t1", "beat": "리버풀 구단 내부 소식의 최고 신뢰 소스로 꼽힘. 조용하지만 틀리지 않는 스타일", "x": "_pauljoyce" },
+    { "id": "ornstein", "name": "David Ornstein", "ko": "데이비드 온스테인", "outlet": "The Athletic", "tier": "t1", "beat": "이적 '확정' 단계 보도의 기준점. 온스테인이 쓰면 거의 끝난 딜", "x": "David_Ornstein" },
+    { "id": "pearce", "name": "James Pearce", "ko": "제임스 피어스", "outlet": "The Athletic", "tier": "t1", "beat": "리버풀 전담 기자. 훈련장·선수단 분위기, 감독 기자회견 맥락 해설", "x": "JamesPearceLFC", "verified": "2026-12" },
+    { "id": "romano", "name": "Fabrizio Romano", "ko": "파브리치오 로마노", "outlet": "독립(SNS)", "tier": "t2", "beat": "'Here we go'는 신뢰도 높음. 초기 단계 '관심' 보도는 걸러 듣기", "x": "FabrizioRomano" },
+    { "id": "doyle", "name": "Ian Doyle", "ko": "이안 도일", "outlet": "Liverpool Echo", "tier": "t2", "beat": "지역지 수석 기자. 스쿼드 운용·계약 상황에 밝음", "verified": "2026-12" },
+    { "id": "hunter", "name": "Andy Hunter", "ko": "앤디 헌터", "outlet": "The Guardian", "tier": "t2", "beat": "머지사이드 담당. 경기 리포트와 구단 경영 이슈", "verified": "2026-12" },
+    { "id": "reddy", "name": "Melissa Reddy", "ko": "멜리사 레디", "outlet": "Sky Sports News", "tier": "t2", "beat": "방송 인사이더. 선수단·스태프 관련 디테일" },
+    { "id": "bascombe", "name": "Chris Bascombe", "ko": "크리스 배스컴", "outlet": "The Telegraph", "tier": "t2", "beat": "칼럼·오피니언 중심, 구단 철학과 의사결정 비평" },
+    { "id": "steele", "name": "Lewis Steele", "ko": "루이스 스틸", "outlet": "Daily Mail", "tier": "t3", "beat": "리버풀 담당. 단독 보도도 있지만 교차 확인 권장" }
+  ],
+  "directory": [
+    {
+      "group": "공식·데이터",
+      "items": [
+        { "name": "Liverpool FC 공식 홈페이지", "url": "https://www.liverpoolfc.com/news", "desc": "구단 공식 발표·기자회견 전문·팀 뉴스", "tier": "official" },
+        { "name": "Premier League · Liverpool", "url": "https://www.premierleague.com/en/clubs/14/liverpool/stats", "desc": "리그 공식 기록", "tier": "official" },
+        { "name": "UEFA · Liverpool", "url": "https://www.uefa.com/uefachampionsleague/clubs/7889--liverpool/", "desc": "챔피언스리그 공식", "tier": "official" },
+        { "name": "FBref · Liverpool", "url": "https://fbref.com/en/squads/822bd0ba/Liverpool-Stats", "desc": "xG·패스·압박 등 심화 스탯", "tier": "t1" },
+        { "name": "Opta Analyst", "url": "https://theanalyst.com/", "desc": "데이터 기반 분석 기사", "tier": "t1" },
+        { "name": "Understat", "url": "https://understat.com/team/Liverpool", "desc": "경기별 xG 샷맵", "tier": "t2" },
+        { "name": "FotMob", "url": "https://www.fotmob.com/teams/8650/overview/liverpool", "desc": "실시간 스코어·평점", "tier": "t2" },
+        { "name": "LFChistory.net", "url": "https://www.lfchistory.net/", "desc": "리버풀 역사·기록 아카이브", "tier": "t2" },
+        { "name": "Transfermarkt", "url": "https://www.transfermarkt.com/fc-liverpool/startseite/verein/31", "desc": "이적·계약·시장가치", "tier": "t3" }
+      ]
+    },
+    {
+      "group": "영어권 미디어·팬 채널",
+      "items": [
+        { "name": "BBC Sport · Liverpool", "url": "https://www.bbc.com/sport/football/teams/liverpool", "desc": "가장 신뢰도 높은 공영 보도", "tier": "t1" },
+        { "name": "The Athletic · Liverpool", "url": "https://www.nytimes.com/athletic/football/liverpool/", "desc": "피어스·온스테인 (유료)", "tier": "t1" },
+        { "name": "The Guardian · Liverpool", "url": "https://www.theguardian.com/football/liverpool", "desc": "경기 리포트·칼럼", "tier": "t2" },
+        { "name": "Liverpool Echo", "url": "https://www.liverpoolecho.co.uk/all-about/liverpool-fc", "desc": "지역지. 평점·기자회견 속보", "tier": "t2" },
+        { "name": "The Anfield Wrap", "url": "https://www.theanfieldwrap.com/", "desc": "팬 팟캐스트·심층 토크", "tier": "fan" },
+        { "name": "The Redmen TV", "url": "https://www.youtube.com/@TheRedmenTV", "desc": "경기 직후 팬 리액션", "tier": "fan" },
+        { "name": "This Is Anfield", "url": "https://www.thisisanfield.com/", "desc": "팬 미디어. 평점·라인업 예측", "tier": "fan" },
+        { "name": "r/LiverpoolFC", "url": "https://www.reddit.com/r/LiverpoolFC/", "desc": "포스트매치 스레드·현지 팬 여론", "tier": "community" }
+      ]
+    },
+    {
+      "group": "한국에서 보기·읽기",
+      "items": [
+        { "name": "쿠팡플레이", "url": "https://www.coupangplay.com/", "desc": "프리미어리그 국내 독점 중계 (2025-26부터 6시즌)", "tier": "kr" },
+        { "name": "SPOTV NOW", "url": "https://www.spotvnow.co.kr/", "desc": "2026-27 챔피언스리그 중계", "tier": "kr" },
+        { "name": "네이버 스포츠 해외축구", "url": "https://sports.news.naver.com/wfootball/index", "desc": "국내 언론 해외축구 기사 모음", "tier": "kr" },
+        { "name": "다음 스포츠 해외축구", "url": "https://sports.daum.net/worldsoccer", "desc": "국내 기사·순위", "tier": "kr" },
+        { "name": "에펨코리아 해외축구", "url": "https://www.fmkorea.com/football_world", "desc": "국내 해축 커뮤니티 여론", "tier": "community" },
+        { "name": "새벽의 축구 전문가 (YouTube)", "url": "https://www.youtube.com/results?search_query=%EC%83%88%EB%B2%BD%EC%9D%98+%EC%B6%95%EA%B5%AC+%EC%A0%84%EB%AC%B8%EA%B0%80", "desc": "해외 기사 인용이 풍부한 경기 리뷰", "tier": "kr" },
+        { "name": "이스타TV (YouTube)", "url": "https://www.youtube.com/results?search_query=%EC%9D%B4%EC%8A%A4%ED%83%80TV", "desc": "해외축구 소식·이적 이슈", "tier": "kr" },
+        { "name": "김진짜 (YouTube)", "url": "https://www.youtube.com/results?search_query=%EA%B9%80%EC%A7%84%EC%A7%9C", "desc": "차분한 경기 해설·리뷰", "tier": "kr" },
+        { "name": "달수네라이브 (YouTube)", "url": "https://www.youtube.com/results?search_query=%EB%8B%AC%EC%88%98%EB%84%A4%EB%9D%BC%EC%9D%B4%EB%B8%8C", "desc": "박문성 해설위원 채널", "tier": "kr" }
+      ]
+    }
+  ]
+}

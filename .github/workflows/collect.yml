@@ -1,0 +1,58 @@
+name: Collect Liverpool data
+
+# 15분마다 뉴스·경기·순위·스탯을 수집해 'data' 브랜치에 저장합니다.
+# 경기 시작 30분 전부터 종료 후까지는 같은 작업 안에서 90초 간격 '라이브 모드'로 전환합니다.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      live_minutes:
+        description: "라이브 루프 최대 시간(분)"
+        required: false
+        default: "150"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "config/**"
+      - "content/tactics.json"
+      - ".github/workflows/collect.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-data
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Restore previous data (data 브랜치)
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch data "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" out
+          else
+            mkdir -p out
+          fi
+
+      - name: Collect
+        run: node scripts/collect.mjs --out out --publish
+
+      - name: Live loop (경기 시간대에만 동작)
+        run: node scripts/collect.mjs --out out --live-loop --publish --max-minutes "${{ github.event.inputs.live_minutes || '150' }}" --interval 90
