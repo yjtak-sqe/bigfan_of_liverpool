@@ -4,7 +4,7 @@
 const RED = [200, 16, 46];
 const RED2 = [150, 10, 30];
 const WHITE = [245, 242, 236];
-const DARK = [24, 18, 22];
+const DARK = [226, 214, 216];   // 라이트 테마: 빈 좌석/밝은 옷
 const GOLD = [246, 235, 97];
 
 export function initKop(canvas) {
@@ -33,7 +33,7 @@ export function initKop(canvas) {
       for (let x = 0; x < cols; x++) {
         const r = Math.random();
         fans.push({
-          base: r < 0.72 ? RED : r < 0.86 ? WHITE : r < 0.95 ? RED2 : DARK,
+          base: r < 0.74 ? RED : r < 0.87 ? WHITE : r < 0.96 ? RED2 : DARK,
           ph: Math.random() * Math.PI * 2,
           amp: 0.6 + Math.random() * 1.2,
           scarf: Math.random() < 0.08,
@@ -68,12 +68,13 @@ export function initKop(canvas) {
     ctx.clearRect(0, 0, W, H);
     // 지붕 그림자 + 스탠드 단차
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, 'rgba(0,0,0,0.85)'); g.addColorStop(0.12, 'rgba(0,0,0,0.15)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    // 위쪽은 하늘(흰색)로 자연스럽게 녹아들게
+    g.addColorStop(0, 'rgba(255,255,255,0.97)'); g.addColorStop(0.14, 'rgba(255,255,255,0.25)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     const flipAge = mosaicOn ? (now - mosaicT0) / 1000 : 0;
     const sz = cell * 0.62;
     for (let y = 0; y < rows; y++) {
       const rowDepth = y / rows;                       // 0(위) → 1(아래)
-      const light = 0.45 + rowDepth * 0.6;            // 아래쪽이 조명 받음
+      const light = Math.min(1.08, 0.86 + rowDepth * 0.24); // 낮 경기: 전체적으로 밝게
       for (let x = 0; x < cols; x++) {
         const f = fans[y * cols + x];
         let c = f.base;
@@ -110,7 +111,7 @@ export function initKop(canvas) {
     for (const fl of flags) {
       const bx = fl.x * W, by = H * 0.18;
       const fw = Math.min(90, W * 0.08), fh = fw * 0.55;
-      ctx.strokeStyle = 'rgba(220,220,220,0.7)'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(90,90,90,0.55)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(bx, by + fh + 30); ctx.lineTo(bx, by - 6); ctx.stroke();
       ctx.beginPath();
       for (let i = 0; i <= 12; i++) {

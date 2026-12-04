@@ -51,7 +51,7 @@ function renderScoreboard() {
         <div class="sb-score">${live.home.score ?? 0} - ${live.away.score ?? 0}</div>
         <div class="sb-team away ${live.away.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(live.away)}</div>
       </div>
-      <div class="sb-bottom"><span>📍 ${esc(live.venue || '')}</span><a href="#" data-open="${live.id}" style="color:var(--gold)">경기 상세 →</a></div>
+      <div class="sb-bottom"><span>📍 ${esc(live.venue || '')}</span><a href="#" data-open="${live.id}" >경기 상세 →</a></div>
       ${evs.length ? `<div class="sb-events">${evs.map((e) => `<span>${e.scoring ? '⚽' : '🟨'} ${esc(e.min)} ${esc(e.players[0] || '')}</span>`).join('')}</div>` : ''}`;
     return;
   }
@@ -168,7 +168,7 @@ async function openMatch(id) {
   document.body.style.overflow = 'hidden';
   $('#drawerHead').innerHTML = `<span class="comp-badge ${compClass(m.comp)}">${esc(m.compKo)}</span> <span class="note">${esc(kstFull(m.date))} KST · ${esc(m.venue || '')}</span>
     <div class="big-score"><div class="tn home ${m.home.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(m.home)}</div>
-    <div class="s">${m.status.completed || m.status.state === 'in' ? `${m.home.score} - ${m.away.score}` : 'VS'}</div><div class="tn">${teamLabel(m.away)}</div></div>
+    <div class="s">${m.status.completed || m.status.state === 'in' ? `${m.home.score} - ${m.away.score}` : 'VS'}</div><div class="tn ${m.away.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(m.away)}</div></div>
     ${m.note ? `<p class="note" style="text-align:center;margin:4px 0 0">${esc(m.note)}</p>` : ''}`;
   const body = $('#drawerBody');
   body.innerHTML = '<div class="empty">경기 상세를 불러오는 중…</div>';
@@ -194,7 +194,7 @@ async function openMatch(id) {
   const icon = (e) => e.scoring ? '⚽' : /red/i.test(e.typeText) ? '🟥' : /yellow/i.test(e.typeText) ? '🟨' : /sub/i.test(e.typeText) ? '🔁' : /var/i.test(e.typeText) ? '📺' : '•';
   const lfcTeamId = CONFIG.teamId;
   const timeline = evs.map((e) => `<li class="${e.teamId === lfcTeamId ? 'lfc' : ''}"><span class="m">${esc(e.min)}</span><span>${icon(e)}</span><span class="p">${esc(e.text || e.players.join(', '))}</span></li>`).join('');
-  const lineup = (sd) => (d?.lineups?.[sd] || []).filter((p) => p.starter || p.subIn).map((p) => `<div style="font-size:13px;padding:3px 0;${p.starter ? '' : 'color:var(--muted)'}">${p.jersey ? `<span class="av" style="width:22px;height:22px;font-size:12px;${sd === side ? '' : 'background:#1d2430'}">${esc(p.jersey)}</span>` : ''}${esc(p.name)} <span class="pos">${esc(p.pos || '')}</span>${p.g ? ' ⚽'.repeat(Math.min(p.g, 3)) : ''}${p.a ? ' 🅰️' : ''}${p.yc ? ' 🟨' : ''}${p.rc ? ' 🟥' : ''}${p.subIn ? ' ↑' : ''}${p.subOut ? ' ↓' : ''}</div>`).join('');
+  const lineup = (sd) => (d?.lineups?.[sd] || []).filter((p) => p.starter || p.subIn).map((p) => `<div style="font-size:13px;padding:3px 0;${p.starter ? '' : 'color:var(--muted)'}">${p.jersey ? `<span class="av" style="width:22px;height:22px;font-size:12px;${sd === side ? '' : 'background:#3a3d42'}">${esc(p.jersey)}</span>` : ''}${esc(p.name)} <span class="pos">${esc(p.pos || '')}</span>${p.g ? ' ⚽'.repeat(Math.min(p.g, 3)) : ''}${p.a ? ' 🅰️' : ''}${p.yc ? ' 🟨' : ''}${p.rc ? ' 🟥' : ''}${p.subIn ? ' ↑' : ''}${p.subOut ? ' ↓' : ''}</div>`).join('');
   const bucketsKo = { ratings: '평점', press: '감독·선수 코멘트', pundit: '전문가·해설', analysis: '분석', report: '경기 리포트', video: '영상', korean: '국내 반응', fans: '팬 여론' };
   const byId = Object.fromEntries((re?.items || []).map((n) => [n.id, n]));
   const reactHtml = re && re.count ? Object.entries(re.buckets).filter(([, ids]) => ids.length).map(([k, ids]) => `

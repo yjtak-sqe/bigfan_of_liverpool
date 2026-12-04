@@ -54,7 +54,7 @@ export function createBootroom({ getState, loadDetail, openMatch }) {
     const side = match.isHome ? 'home' : 'away';
     $('#brPitch').innerHTML = `<h3 style="margin:0 0 10px;font-size:16px">선발 포메이션 · ${esc(match.opp.short)}전</h3>
       <div class="pitch-wrap">${pitchSVG(detail, side)}</div>
-      <p class="note" style="margin-top:8px">출처: ESPN 라인업. <a href="#" data-open="${match.id}" style="color:#ff8a91">경기 상세 보기 →</a></p>`;
+      <p class="note" style="margin-top:8px">출처: ESPN 라인업. <a href="#" data-open="${match.id}" style="color:var(--red);font-weight:700">경기 상세 보기 →</a></p>`;
     $('#brPitch [data-open]')?.addEventListener('click', (e) => { e.preventDefault(); openMatch(match.id); });
   }
 
@@ -166,7 +166,7 @@ export function createBootroom({ getState, loadDetail, openMatch }) {
     const { match, reaction } = current;
     const r = score(a);
     const pct = r.total ?? 0;
-    const col = pct >= 65 ? 'var(--win)' : pct >= 45 ? 'var(--draw)' : 'var(--red-hot)';
+    const col = pct >= 65 ? 'var(--win)' : pct >= 45 ? '#ca8a04' : 'var(--red-hot)';
     const tac = getState().tactics;
     const maxHit = Math.max(1, ...Object.values(reaction?.topicHits || { a: 1 }));
     const topicBars = (r.ranked.length ? r.ranked : []).slice(0, 7).map(([k, v]) => {
@@ -178,7 +178,7 @@ export function createBootroom({ getState, loadDetail, openMatch }) {
     const srcs = (reaction?.items || []).slice(0, 10).map((n) => `<a class="react-item" href="${esc(n.link)}" target="_blank" rel="noopener">${tierBadge(n.tier)} ${esc(n.title)}<small>${esc(n.source)} · ${timeAgo(n.published)}</small></a>`).join('');
     $('#brResult').innerHTML = `
       <div class="sync">
-        <div class="gauge" style="background:conic-gradient(${col} ${pct * 3.6}deg, rgba(255,255,255,.07) 0)">
+        <div class="gauge" style="background:conic-gradient(${col} ${pct * 3.6}deg, rgba(17,17,17,.07) 0)">
           <div style="position:absolute;inset:12px;border-radius:50%;background:var(--panel);display:grid;place-items:center"><div class="v">${r.total ?? '--'}<small>% SYNC</small></div></div>
         </div>
         <div><h3 style="margin:0 0 6px;font-size:18px">${esc(verdict(r.total))}</h3>

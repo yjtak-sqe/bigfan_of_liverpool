@@ -1,6 +1,6 @@
 # 🔴 BIGFAN OF LIVERPOOL — 나만의 안필드
 
-> 안필드의 밤을, 내 손 안에. 리버풀 뉴스 · 인사이더 · 경기 · 스탯 · 전술 비교까지 **자동으로 업데이트**되는 개인 덕질 페이지.
+> 안필드의 함성을, 내 손 안에. 리버풀 뉴스 · 인사이더 · 경기 · 스탯 · 전술 비교까지 **자동으로 업데이트**되는 개인 덕질 페이지.
 
 ![stack](https://img.shields.io/badge/stack-HTML%20%2B%20Vanilla%20JS-c8102e) ![data](https://img.shields.io/badge/data-GitHub%20Actions%20%E2%86%92%20data%20branch-111) ![ynwa](https://img.shields.io/badge/-YNWA-c8102e)
 
