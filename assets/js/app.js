@@ -6,6 +6,7 @@ import { $, $$, esc, kst, kstFull, kstDate, kstTime, timeAgo, tierBadge, KIND, t
 import { initKop } from './anfield.js';
 import { pitchSVG } from './pitch.js';
 import { createBootroom } from './bootroom.js';
+import { setDict, eventKo, noteKo, recapKo, subTimes, posKo, playerKo } from './ko.js';
 
 const state = {
   news: null, matches: null, live: null, standings: null, players: null, reactions: null, meta: null,
@@ -52,7 +53,7 @@ function renderScoreboard() {
         <div class="sb-team away ${live.away.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(live.away)}</div>
       </div>
       <div class="sb-bottom"><span>📍 ${esc(live.venue || '')}</span><a href="#" data-open="${live.id}" >경기 상세 →</a></div>
-      ${evs.length ? `<div class="sb-events">${evs.map((e) => `<span>${e.scoring ? '⚽' : '🟨'} ${esc(e.min)} ${esc(e.players[0] || '')}</span>`).join('')}</div>` : ''}`;
+      ${evs.length ? `<div class="sb-events">${evs.map((e) => `<span>${eventKo(e).icon} ${esc(e.min)} ${esc(playerKo(e.players[0] || '', e.teamId === CONFIG.teamId))}</span>`).join('')}</div>` : ''}`;
     return;
   }
   const upd = state.meta?.updated;
@@ -155,7 +156,7 @@ function matchRow(m) {
     <div class="when"><b>${esc(kstDate(m.date))}</b>${esc(m.compShort)}</div>
     <div class="t home ${m.home.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(m.home)}</div>${sc}
     <div class="t away ${m.away.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(m.away)}</div>
-    <div class="meta">${m.status.state === 'in' ? '<span class="sb-live" style="font-size:12px"><i></i>LIVE</span>' : m.result ? `<span class="res ${m.result}">${m.result}</span>` : esc(m.venue || '')}${m.note ? `<br/><span>${esc(m.note)}</span>` : ''}</div>
+    <div class="meta">${m.status.state === 'in' ? '<span class="sb-live" style="font-size:12px"><i></i>LIVE</span>' : m.result ? `<span class="res ${m.result}">${m.result}</span>` : esc(m.venue || '')}${m.note ? `<br/><span>${esc(noteKo(m.note))}</span>` : ''}</div>
   </div>`;
 }
 
@@ -169,7 +170,7 @@ async function openMatch(id) {
   $('#drawerHead').innerHTML = `<span class="comp-badge ${compClass(m.comp)}">${esc(m.compKo)}</span> <span class="note">${esc(kstFull(m.date))} KST · ${esc(m.venue || '')}</span>
     <div class="big-score"><div class="tn home ${m.home.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(m.home)}</div>
     <div class="s">${m.status.completed || m.status.state === 'in' ? `${m.home.score} - ${m.away.score}` : 'VS'}</div><div class="tn ${m.away.id === CONFIG.teamId ? 'lfc' : ''}">${teamLabel(m.away)}</div></div>
-    ${m.note ? `<p class="note" style="text-align:center;margin:4px 0 0">${esc(m.note)}</p>` : ''}`;
+    ${m.note ? `<p class="note" style="text-align:center;margin:4px 0 0">${esc(noteKo(m.note))}</p>` : ''}`;
   const body = $('#drawerBody');
   body.innerHTML = '<div class="empty">경기 상세를 불러오는 중…</div>';
   if (!m.status.completed && m.status.state !== 'in') {
@@ -190,18 +191,41 @@ async function openMatch(id) {
     return `<div class="sbar"><div class="lbl">${esc(s.label)}</div><span class="v">${h}${unit}</span><div class="tr"><span class="h" style="width:${(h / t) * 100}%"></span><span class="a" style="width:${(a / t) * 100}%"></span></div><span class="v r">${a}${unit}</span></div>`;
   }).join('');
   const xg = d?.xg && d.xg.home != null ? `<p class="note">xG(기대득점, ESPN 선수 합산): ${d.xg.home} - ${d.xg.away}</p>` : '';
-  const evs = (d?.events || []).filter((e) => e.scoring || /card|substitution|penalty|var/i.test(`${e.type} ${e.typeText}`));
-  const icon = (e) => e.scoring ? '⚽' : /red/i.test(e.typeText) ? '🟥' : /yellow/i.test(e.typeText) ? '🟨' : /sub/i.test(e.typeText) ? '🔁' : /var/i.test(e.typeText) ? '📺' : '•';
+  // ESPN 영문 문자중계 → 한국어 (assets/js/ko.js)
   const lfcTeamId = CONFIG.teamId;
-  const timeline = evs.map((e) => `<li class="${e.teamId === lfcTeamId ? 'lfc' : ''}"><span class="m">${esc(e.min)}</span><span>${icon(e)}</span><span class="p">${esc(e.text || e.players.join(', '))}</span></li>`).join('');
-  const lineup = (sd) => (d?.lineups?.[sd] || []).filter((p) => p.starter || p.subIn).map((p) => `<div style="font-size:13px;padding:3px 0;${p.starter ? '' : 'color:var(--muted)'}">${p.jersey ? `<span class="av" style="width:22px;height:22px;font-size:12px;${sd === side ? '' : 'background:#3a3d42'}">${esc(p.jersey)}</span>` : ''}${esc(p.name)} <span class="pos">${esc(p.pos || '')}</span>${p.g ? ' ⚽'.repeat(Math.min(p.g, 3)) : ''}${p.a ? ' 🅰️' : ''}${p.yc ? ' 🟨' : ''}${p.rc ? ' 🟥' : ''}${p.subIn ? ' ↑' : ''}${p.subOut ? ' ↓' : ''}</div>`).join('');
+  const seenPeriod = new Set();
+  const timeline = (d?.events || []).map((e) => ({ e, k: eventKo(e) }))
+    .filter(({ e, k }) => {
+      if (!['goal', 'card', 'sub', 'var', 'period'].includes(k.kind)) return false;
+      if (k.kind === 'period') { if (seenPeriod.has(e.type)) return false; seenPeriod.add(e.type); }
+      return true;
+    })
+    .map(({ e, k }) => `<li class="${e.teamId === lfcTeamId ? 'lfc' : ''} k-${k.kind}"><span class="m">${esc(e.min || (k.kind === 'period' ? "0'" : ''))}</span><span>${k.icon}</span><span class="p">${esc(k.text)}</span></li>`).join('');
+  // 라인업: 교체 시간 표시 (↓ 나간 시간 / ↑ 들어온 시간 + 누구 대신)
+  const subOf = subTimes(d);
+  const minNum = (s) => { const m = String(s || '').match(/(\d+)'(?:\+(\d+))?/); return m ? +m[1] + (m[2] ? +m[2] / 100 : 0) : 999; };
+  const lineup = (sd) => {
+    const mine = sd === side;
+    const ps = (d?.lineups?.[sd] || []).filter((p) => p.starter || p.subIn);
+    const starters = ps.filter((p) => p.starter);
+    const subs = ps.filter((p) => !p.starter).sort((a, b) => minNum(subOf(a.name).inMin) - minNum(subOf(b.name).inMin));
+    const row = (p) => {
+      const st = subOf(p.name);
+      const nm = (n) => esc(playerKo(n, mine));
+      return `<div class="lu ${p.starter ? '' : 'bench'}">${p.jersey ? `<span class="av" style="width:22px;height:22px;font-size:12px;${mine ? '' : 'background:#3a3d42'}">${esc(p.jersey)}</span>` : ''}<span class="lu-name">${nm(p.name)}</span>${p.starter ? `<span class="pos">${esc(posKo(p.pos))}</span>` : ''}${p.g ? ' ⚽'.repeat(Math.min(p.g, 3)) : ''}${p.a ? ' 🅰️' : ''}${p.yc ? ' 🟨' : ''}${p.rc ? ' 🟥' : ''}`
+        + `${st.outMin ? `<span class="subt out" title="${nm(st.outFor || '')} 와 교체">↓ ${esc(st.outMin)}</span>` : p.subOut ? '<span class="subt out">↓</span>' : ''}`
+        + `${st.inMin ? `<span class="subt in">↑ ${esc(st.inMin)}</span><span class="lu-for">${nm(st.inFor || '')} 대신</span>` : p.subIn ? '<span class="subt in">↑</span>' : ''}</div>`;
+    };
+    return starters.map(row).join('') + (subs.length ? `<div class="lu-sep">교체 투입</div>${subs.map(row).join('')}` : '');
+  };
   const bucketsKo = { ratings: '평점', press: '감독·선수 코멘트', pundit: '전문가·해설', analysis: '분석', report: '경기 리포트', video: '영상', korean: '국내 반응', fans: '팬 여론' };
   const byId = Object.fromEntries((re?.items || []).map((n) => [n.id, n]));
-  const reactHtml = re && re.count ? Object.entries(re.buckets).filter(([, ids]) => ids.length).map(([k, ids]) => `
+  const ORDER = ['korean', 'press', 'ratings', 'pundit', 'analysis', 'report', 'video', 'fans'];
+  const reactHtml = re && re.count ? Object.entries(re.buckets).filter(([, ids]) => ids.length).sort(([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(([k, ids]) => `
     <div class="react-group"><div class="rg">${esc(bucketsKo[k] || k)} · ${ids.length}</div>${ids.slice(0, 6).map((i) => byId[i]).filter(Boolean).map(reactItem).join('')}</div>`).join('')
     : '<div class="empty">경기 후 반응 기사를 모으는 중이에요. 보통 종료 후 1~6시간 사이에 채워집니다.</div>';
   body.innerHTML = `
-    ${d?.article?.headline ? `<div class="card"><b>${esc(d.article.headline)}</b><p class="note" style="margin:4px 0 0">${esc(d.article.description || '')}</p></div>` : ''}
+    ${(() => { const lines = recapKo(m, d); return lines && lines.length ? `<div class="card recap"><div class="rg-k">경기 요약</div><p class="lead-k">${esc(lines[0])}</p>${lines.slice(1).map((l) => `<p>${esc(l)}</p>`).join('')}${d?.article?.url ? `<a class="note" href="${esc(d.article.url)}" target="_blank" rel="noopener">ESPN 매치 리포트 (영문) ↗</a>` : ''}</div>` : ''; })()}
     <div><h4>MATCH STATS</h4>${statsHtml || '<div class="empty">스탯 준비 중</div>'}${xg}</div>
     <div><h4>타임라인</h4><ul class="timeline">${timeline || '<li><span></span><span></span><span class="note">이벤트 없음</span></li>'}</ul></div>
     <div><h4>포메이션</h4><div class="pitch-wrap">${pitchSVG(d, side)}</div></div>
@@ -210,8 +234,10 @@ async function openMatch(id) {
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red" id="toBoot">🧠 이 경기 내 관전평 쓰기</button><a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">ESPN ↗</a></div>`;
   $('#toBoot')?.addEventListener('click', () => { closeDrawer(); boot.focus(id); });
 }
+const isKo = (s) => /[가-힣]/.test(s || '');
+const trLink = (text) => `https://translate.google.com/?sl=auto&tl=ko&op=translate&text=${encodeURIComponent(text)}`;
 function reactItem(n) {
-  return `<a class="react-item" href="${esc(n.link)}" target="_blank" rel="noopener">${tierBadge(n.tier)} ${esc(n.title)}<small>${esc(n.source)} · ${timeAgo(n.published)}</small></a>`;
+  return `<div class="react-item">${tierBadge(n.tier)} <a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><small>${esc(n.source)} · ${timeAgo(n.published)}${isKo(n.title) ? '' : ` · <a class="tr-link" href="${esc(trLink(n.title))}" target="_blank" rel="noopener">🌐 제목 번역</a>`}</small></div>`;
 }
 function closeDrawer() {
   const dr = $('#drawer');
@@ -261,7 +287,7 @@ function newsCard(n) {
   return `<article class="card ncard2 tier-${esc(n.tier)}">${isNew ? '<span class="new">NEW</span>' : ''}
     <div class="top">${tierBadge(n.tier)}<span class="src">${esc(n.source)}</span><span>· ${timeAgo(n.published)}</span>${n.lang === 'ko' ? '<span>🇰🇷</span>' : ''}</div>
     ${thumb}<h3><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a></h3>
-    ${n.summary ? `<p>${esc(n.summary)}</p>` : ''}<div>${kinds}</div></article>`;
+    ${n.summary ? `<p>${esc(n.summary)}</p>` : ''}<div>${kinds}${isKo(n.title) ? '' : `<a class="tr-link" href="${esc(trLink(`${n.title}\n\n${n.summary || ''}`.trim()))}" target="_blank" rel="noopener">🌐 번역</a>`}</div></article>`;
 }
 
 // ------------------------------------------------------------------ stats
@@ -350,6 +376,7 @@ async function main() {
   kop = initKop($('#kop'));
   const [briefing, tactics, sources] = await Promise.all([loadLocal('content/briefing.json'), loadLocal('content/tactics.json'), loadLocal('config/sources.json')]);
   Object.assign(state, { briefing, tactics, sources });
+  setDict(tactics);
   await refresh(true);
   if (!state.meta) toast('자동 수집 데이터가 아직 없어요. 첫 GitHub Actions 실행 후 채워집니다.', 6000);
   store.set('bfl.lastSeen', Date.now());

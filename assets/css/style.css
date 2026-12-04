@@ -391,6 +391,27 @@ table.tbl tr:hover td { background: #fbf8f5; }
 .react-item:hover { background: var(--red-soft); color: var(--ink); }
 .react-item small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
 
+.lu { font-size: 13px; padding: 4px 0; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 0; border-bottom: 1px dashed var(--line); }
+.lu.bench .lu-name { color: #3a3d42; }
+.lu-name { font-weight: 500; }
+.lu .pos { margin-right: 2px; }
+.lu-sep { font-size: 11px; letter-spacing: 0.12em; color: var(--muted); font-weight: 700; margin: 10px 0 2px; }
+.subt { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 5px; margin-left: 6px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.subt.in { color: #15803d; background: #dcfce7; }
+.subt.out { color: #b91c1c; background: #fee2e2; }
+.lu-for { font-size: 11.5px; color: var(--muted); margin-left: 5px; }
+.recap { border-left: 4px solid var(--red); }
+.recap .rg-k { font-size: 11px; font-weight: 900; letter-spacing: 0.14em; color: var(--red); }
+.recap p { margin: 4px 0; font-size: 13.5px; color: #33363b; }
+.recap .lead-k { font-size: 15.5px; font-weight: 700; color: var(--ink); }
+.timeline li.k-period { color: var(--muted); font-size: 12.5px; }
+.timeline li.k-period .m { color: var(--muted); }
+.timeline li.k-goal .p { font-weight: 700; }
+.tr-link { font-size: 11.5px; color: var(--blue); font-weight: 700; margin-left: 4px; white-space: nowrap; }
+.tr-link:hover { color: var(--red); }
+.react-item > a { color: var(--ink); font-weight: 500; }
+.react-item > a:hover { color: var(--red); }
+
 /* ---------------------------------------------------------------- toast & footer */
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(30px); opacity: 0; z-index: 100; background: #fff; border: 2px solid var(--red); color: var(--ink); padding: 12px 18px; border-radius: 12px; font-size: 14px; box-shadow: var(--shadow); transition: 0.3s; pointer-events: none; max-width: 90vw; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }

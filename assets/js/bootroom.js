@@ -3,6 +3,7 @@
 // =====================================================================
 import { $, $$, esc, kst, kstDate, store, toast, tierBadge, timeAgo } from './ui.js';
 import { pitchSVG } from './pitch.js';
+import { playerKo, subTimes } from './ko.js';
 
 const KEY = 'bfl.notes.v1';
 const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase();
@@ -62,7 +63,8 @@ export function createBootroom({ getState, loadDetail, openMatch }) {
     const { match, detail } = current;
     const side = match.isHome ? 'home' : 'away';
     const lu = (detail?.lineups?.[side] || []).filter((p) => p.starter || p.subIn);
-    if (lu.length) return lu.map((p) => ({ name: p.name, label: `${p.jersey ? p.jersey + '. ' : ''}${p.name}${p.starter ? '' : ' (교체)'}` }));
+    const st = subTimes(detail);
+    if (lu.length) return lu.map((p) => ({ name: p.name, label: `${p.jersey ? p.jersey + '. ' : ''}${playerKo(p.name)}${p.starter ? (st(p.name).outMin ? ` (${st(p.name).outMin} 교체 아웃)` : '') : ` (${st(p.name).inMin ? st(p.name).inMin + ' ' : ''}교체 투입)`}` }));
     return (getState().players?.players || []).filter((p) => (p.min || 0) > 0).map((p) => ({ name: p.full || p.name, label: p.full || p.name }));
   }
 
@@ -138,7 +140,7 @@ export function createBootroom({ getState, loadDetail, openMatch }) {
       const last = (n) => fold(n).split(' ').slice(-1)[0];
       const idx = a.motm ? ments.findIndex(([n]) => last(n) === last(a.motm) || fold(n).includes(last(a.motm))) : -1;
       const s = !a.motm ? 0 : idx === 0 ? 1 : idx > 0 && idx < 3 ? 0.6 : idx >= 3 ? 0.3 : 0;
-      items.push({ w: 25, s, title: 'MOTM 픽', detail: `경기 후 기사 최다 언급: <b>${esc(ments[0][0])}</b>(${ments[0][1]}회)${ments[1] ? `, ${esc(ments[1][0])}(${ments[1][1]})` : ''} · 내 픽: ${a.motm ? esc(a.motm) + (idx >= 0 ? ` (언급 ${idx + 1}위)` : ' (언급 없음)') : '미선택'}` });
+      items.push({ w: 25, s, title: 'MOTM 픽', detail: `경기 후 기사 최다 언급: <b>${esc(playerKo(ments[0][0]))}</b>(${ments[0][1]}회)${ments[1] ? `, ${esc(playerKo(ments[1][0]))}(${ments[1][1]})` : ''} · 내 픽: ${a.motm ? esc(playerKo(a.motm)) + (idx >= 0 ? ` (언급 ${idx + 1}위)` : ' (언급 없음)') : '미선택'}` });
     }
     const hits = reaction?.topicHits || {};
     const ranked = Object.entries(hits).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]);
@@ -173,9 +175,9 @@ export function createBootroom({ getState, loadDetail, openMatch }) {
       const t = tac.topics.find((x) => x.key === k);
       return `<div class="bar ${a.tags?.includes(k) ? 'mine' : ''}"><span>${esc(t?.short || k)}${a.tags?.includes(k) ? ' ✔' : ''}</span><span class="tr"><i style="width:${(v / maxHit) * 100}%"></i></span><span>${v}</span></div>`;
     }).join('');
-    const ments = (reaction?.mentions || []).slice(0, 5).map(([n, c]) => `<span class="tag">${esc(n)} ${c}</span>`).join('');
+    const ments = (reaction?.mentions || []).slice(0, 5).map(([n, c]) => `<span class="tag">${esc(playerKo(n))} ${c}</span>`).join('');
     const icon = (s) => (s >= 0.99 ? '<span class="ok">✔</span>' : s > 0 ? '<span class="mid">△</span>' : '<span class="no">✕</span>');
-    const srcs = (reaction?.items || []).slice(0, 10).map((n) => `<a class="react-item" href="${esc(n.link)}" target="_blank" rel="noopener">${tierBadge(n.tier)} ${esc(n.title)}<small>${esc(n.source)} · ${timeAgo(n.published)}</small></a>`).join('');
+    const srcs = (reaction?.items || []).slice(0, 10).map((n) => `<div class="react-item">${tierBadge(n.tier)} <a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><small>${esc(n.source)} · ${timeAgo(n.published)}${/[가-힣]/.test(n.title) ? '' : ` · <a class="tr-link" href="https://translate.google.com/?sl=auto&tl=ko&op=translate&text=${encodeURIComponent(n.title)}" target="_blank" rel="noopener">🌐 제목 번역</a>`}</small></div>`).join('');
     $('#brResult').innerHTML = `
       <div class="sync">
         <div class="gauge" style="background:conic-gradient(${col} ${pct * 3.6}deg, rgba(17,17,17,.07) 0)">

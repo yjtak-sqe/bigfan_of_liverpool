@@ -1,5 +1,6 @@
 // 포메이션 피치 SVG — 리버풀은 아래에서 위로, 상대는 위에서 아래로 공격
 import { esc } from './ui.js';
+import { subTimes, playerKo } from './ko.js';
 
 // [x%(왼→오, 자기 골대에서 바라본 기준), d%(자기 골라인 0 → 하프라인 100)]
 const POS = {
@@ -70,16 +71,19 @@ export function pitchSVG(detail, lfcSide) {
   const fL = detail.formations?.[lfcSide] || '';
   const fO = detail.formations?.[oppSide] || '';
   const half = H / 2 - 2;
+  const subOf = subTimes(detail);
   const node = (pt, mine) => {
     const X = mine ? (pt.x / 100) * W : W - (pt.x / 100) * W;
     const Y = mine ? H - 2 - (pt.d / 100) * half : 2 + (pt.d / 100) * half;
-    const name = pt.p.last || (pt.p.short || pt.p.name || '').split(' ').slice(-1)[0];
+    const ko = mine ? playerKo(pt.p.name, true) : '';
+    const name = ko && ko !== pt.p.name ? ko : pt.p.last || (pt.p.short || pt.p.name || '').split(' ').slice(-1)[0];
+    const outMin = subOf(pt.p.name).outMin;
     const goal = pt.p.g > 0 ? `<text x="${X + 3.2}" y="${Y - 2.2}" font-size="3" text-anchor="middle">⚽</text>` : '';
     return `<g>
       <circle cx="${X}" cy="${Y}" r="3.1" fill="${mine ? '#c8102e' : '#1d2430'}" stroke="${mine ? '#fff' : '#9aa3af'}" stroke-width="0.5"/>
       <text x="${X}" y="${Y + 1.05}" font-size="2.7" font-weight="700" fill="#fff" text-anchor="middle">${esc(pt.p.jersey ?? '')}</text>
       <text x="${pt.gk ? X + 4.2 : X}" y="${pt.gk ? Y + 0.9 : Y + 6}" font-size="2.3" fill="${mine ? '#fff' : '#cfd5dd'}" text-anchor="${pt.gk ? 'start' : 'middle'}" paint-order="stroke" stroke="rgba(0,0,0,.55)" stroke-width="0.6">${esc(name)}</text>
-      ${goal}${pt.p.subOut ? `<text x="${X - 3.6}" y="${Y - 2.2}" font-size="2.6" fill="#ffb4b8">↓</text>` : ''}
+      ${goal}${pt.p.subOut || outMin ? `<text x="${X - 3.4}" y="${Y - 2.4}" font-size="2.1" font-weight="700" fill="#ffd2d6" text-anchor="end" paint-order="stroke" stroke="rgba(0,0,0,.5)" stroke-width="0.5">↓${esc(outMin || '')}</text>` : ''}
     </g>`;
   };
   const stripes = Array.from({ length: 10 }, (_, i) => `<rect x="0" y="${(i * H) / 10}" width="${W}" height="${H / 10}" fill="${i % 2 ? '#0f5a2e' : '#0c4d27'}"/>`).join('');

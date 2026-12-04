@@ -291,14 +291,16 @@ function normEvent(ev, slugHint) {
   const isHome = home.id === TEAM;
   const lfc = isHome ? home : away;
   const opp = isHome ? away : home;
+  const note = (c.notes || []).map((n) => n.headline).filter(Boolean).join(' · ') || null;
   let result = null;
   if (st.completed && lfc.score != null && opp.score != null) {
+    const pens = (note || '').match(/^(.+?) win \d+-\d+ on penalties/i);
     if (lfc.score > opp.score) result = 'W';
     else if (lfc.score < opp.score) result = 'L';
     else if (lfc.shootout != null && opp.shootout != null) result = lfc.shootout > opp.shootout ? 'W' : 'L';
+    else if (pens) result = /liverpool/i.test(pens[1]) ? 'W' : 'L';
     else result = 'D';
   }
-  const note = (c.notes || []).map((n) => n.headline).filter(Boolean).join(' · ') || null;
   return {
     id: String(ev.id), date: ev.date || c.date, comp: slug, compKo: COMP[slug]?.ko || ev.league?.name || slug, compShort: COMP[slug]?.short || slug,
     season: ev.season?.displayName || null, round: ev.week?.text || null, venue: c.venue?.fullName || null,
@@ -374,7 +376,7 @@ function normSummary(sum, m) {
     if (hasXg) xg[side] = Math.round(teamXg * 100) / 100;
   }
   const events = (sum.keyEvents || []).map((e) => ({
-    min: e.clock?.displayValue || '', type: e.type?.type || '', typeText: e.type?.text || '', text: clip(e.text || e.shortText || '', 200),
+    min: e.clock?.displayValue || '', type: e.type?.type || '', typeText: e.type?.text || '', text: clip(e.text || e.shortText || '', 400),
     teamId: e.team?.id || null, players: (e.participants || []).map((p) => p.athlete?.displayName).filter(Boolean), scoring: !!e.scoringPlay,
   }));
   const leaders = [];
