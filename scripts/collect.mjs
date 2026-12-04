@@ -457,10 +457,50 @@ async function collectStandings() {
 }
 
 // ------------------------------------------------------------------ FPL players + ESPN roster
+// ESPN 시즌 누적 세부 기록(프리미어리그) — 패스·롱볼·듀얼·태클·선방 등. 이름 → 짧은 키
+const ESPN_CORE = 'https://sports.core.api.espn.com/v2/sports/soccer';
+const ESPN_STAT_KEYS = {
+  appearances: 'app', starts: 'est', subIns: 'subin', minutes: 'emin', touches: 'tch', duels: 'duel', duelsWon: 'dw',
+  foulsCommitted: 'fc', foulsSuffered: 'fs',
+  accuratePasses: 'pa', totalPasses: 'pt', accurateLongBalls: 'lba', totalLongBalls: 'lbt', accurateCrosses: 'cra', totalCrosses: 'crt',
+  accurateThroughBalls: 'tba', totalThroughBalls: 'tbt', shotAssists: 'kp', bigChanceCreated: 'bcc', bigChanceMissed: 'bcm',
+  progressiveCarries: 'prgc', touchesInOppBox: 'tib', totalShots: 'sh', shotsOnTarget: 'sot', headedGoals: 'hg',
+  penaltyKickGoals: 'pkg', penaltyKickShots: 'pka', offsides: 'off', secondAssists: 'a2',
+  effectiveTackles: 'tw', totalTackles: 'tkl', interceptions: 'int', totalClearance: 'clr', blockedShots: 'blk', recoveries: 'erec',
+  cleanSheet: 'ecs', saves: 'esv', goalsConceded: 'egc', crossesCaught: 'ccl', punches: 'pun', smothers: 'smo', bigChanceSaves: 'bcs',
+  penaltyKicksFaced: 'pkf', penaltyKicksSaved: 'pks',
+};
+function pickEspnStats(j) {
+  const o = {};
+  for (const c of j?.splits?.categories || []) for (const s of c.stats || []) {
+    const k = ESPN_STAT_KEYS[s.name];
+    if (k && o[k] == null && Number.isFinite(Number(s.value))) o[k] = Math.round(Number(s.value) * 100) / 100;
+  }
+  return Object.keys(o).length ? o : null;
+}
+async function collectEspnSeasonStats(roster, year, prev) {
+  // 선수 30명 안팎이라 1시간에 한 번만 새로 받고, 그 사이엔 이전 값을 그대로 씀
+  if (prev?.espnAt && Date.now() - new Date(prev.espnAt).getTime() < 55 * 6e4 && prev.espnStats) return { at: prev.espnAt, stats: prev.espnStats, count: Object.keys(prev.espnStats).length };
+  const stats = {};
+  let fail = 0;
+  await pool(roster, 4, async (r) => {
+    try {
+      const j = await get(`${ESPN_CORE}/leagues/eng.1/seasons/${year}/types/1/athletes/${r.id}/statistics?lang=en&region=us`, { retries: 0, timeout: 12000 });
+      const s = pickEspnStats(j);
+      if (s) stats[r.id] = s;
+    } catch (e) { if (!/HTTP 404/.test(e.message)) fail++; }
+  });
+  if (!Object.keys(stats).length && fail) throw new Error(`ESPN 선수 기록 실패 ${fail}건`);
+  return { at: now(), stats, count: Object.keys(stats).length };
+}
+
 async function collectPlayers() {
   const out = { updated: now(), source: null, players: [] };
+  const prevPlayers = await readJSON(path.join(OUT, 'players.json'), null);
+  let seasonYear = null;
   const roster = await track('espn:roster', async () => {
     const j = await get(`${ESPN}/eng.1/teams/${TEAM}/roster`);
+    seasonYear = j.season?.year || null;
     return (j.athletes || []).map((a) => ({
       id: a.id, name: a.displayName, last: a.lastName, jersey: a.jersey || null, pos: a.position?.abbreviation || a.position?.name || null,
       age: a.age || null, nat: a.citizenship || a.flag?.alt || null,
@@ -476,6 +516,9 @@ async function collectPlayers() {
       id: e.id, name: e.web_name, full: `${e.first_name} ${e.second_name}`, pos: POS[e.element_type] || '?',
       min: e.minutes, starts: e.starts, g: e.goals_scored, a: e.assists, xg: num(e.expected_goals), xa: num(e.expected_assists), xgi: num(e.expected_goal_involvements),
       cs: e.clean_sheets, gc: e.goals_conceded, sv: e.saves, yc: e.yellow_cards, rc: e.red_cards, bonus: e.bonus, pts: e.total_points,
+      xgc: num(e.expected_goals_conceded), ps: e.penalties_saved, pm: e.penalties_missed, og: e.own_goals,
+      cbi: e.clearances_blocks_interceptions ?? null, rec: e.recoveries ?? null, tk: e.tackles ?? null, dc: e.defensive_contribution ?? null,
+      inf: num(e.influence), cre: num(e.creativity), thr: num(e.threat), bps: e.bps,
       form: num(e.form), ict: num(e.ict_index), price: e.now_cost / 10, sel: num(e.selected_by_percent),
       status: e.status, news: e.news || '', newsAt: e.news_added || null, chance: e.chance_of_playing_next_round,
     }));
@@ -489,14 +532,21 @@ async function collectPlayers() {
       const keys = [p.name.replace(/^[A-Z]\./, ''), p.full.split(' ').slice(-1)[0], p.full].map((k) => fold(k).toLowerCase());
       const r = roster.find((x) => keys.includes(fold(x.last || '').toLowerCase()))
         || roster.find((x) => keys.some((k) => k.length > 3 && fold(x.name).toLowerCase().includes(k)));
-      if (r) { p.jersey = r.jersey; p.age = r.age; p.nat = r.nat; }
+      if (r) { p.jersey = r.jersey; p.age = r.age; p.nat = r.nat; p.espnId = r.id; }
+    }
+    if (roster && seasonYear) {
+      const es = await track('espn:player-stats', () => collectEspnSeasonStats(roster, seasonYear, prevPlayers));
+      const src = es || (prevPlayers?.espnStats ? { at: prevPlayers.espnAt, stats: prevPlayers.espnStats } : null);
+      if (src) {
+        out.espnAt = src.at; out.espnStats = src.stats;
+        for (const p of out.players) if (p.espnId && src.stats[p.espnId]) p.es = src.stats[p.espnId];
+      }
     }
   } else if (roster) {
     out.source = 'ESPN';
     out.players = roster;
-  } else {
-    const prev = await readJSON(path.join(OUT, 'players.json'), null);
-    if (prev) return prev.players;
+  } else if (prevPlayers) {
+    return prevPlayers.players;
   }
   await writeJSON('players.json', out);
   return out.players;

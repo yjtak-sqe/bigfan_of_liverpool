@@ -7,13 +7,14 @@ import { initKop } from './anfield.js';
 import { pitchSVG } from './pitch.js';
 import { createBootroom } from './bootroom.js';
 import { setDict, eventKo, noteKo, recapKo, subTimes, posKo, playerKo } from './ko.js';
+import { renderSquad, bindSquad } from './stats.js';
 
 const state = {
   news: null, matches: null, live: null, standings: null, players: null, reactions: null, meta: null,
   briefing: null, tactics: null, sources: null,
 };
 const detailCache = new Map();
-const ui = { newsFilter: 'all', newsLimit: 30, compFilter: 'all', mview: 'results', table: 'eng.1', sortKey: 'pts', sortDir: -1 };
+const ui = { newsFilter: 'all', newsLimit: 30, compFilter: 'all', mview: 'results', table: 'eng.1' };
 const lastSeen = store.get('bfl.lastSeen', 0);
 
 // ------------------------------------------------------------------ loading
@@ -312,18 +313,15 @@ function renderStats() {
   const P = state.players?.players || [];
   if (!P.length) { $('#leaders').innerHTML = '<div class="empty">선수 데이터 수집 대기 중</div>'; return; }
   const isFpl = state.players.source === 'FPL';
-  $('#statsDesc').textContent = isFpl ? `프리미어리그 공식 판타지(FPL) 데이터 · ${state.players.gw?.name || ''} 기준 리그 누적 기록 + 부상/결장 정보` : 'ESPN 스쿼드 정보 (FPL 연결 실패 시 대체)';
-  if (isFpl) {
-    const top = (k, l, fmt = (v) => v) => { const p = [...P].sort((a, b) => (b[k] ?? 0) - (a[k] ?? 0))[0]; return `<div class="leader"><div class="lb">${l}</div><div class="vv">${fmt(p[k] ?? 0)}</div><div class="nm">${esc(p.name)}</div><div class="jersey">${esc(p.jersey ?? '')}</div></div>`; };
-    $('#leaders').innerHTML = [top('g', '최다 득점'), top('a', '최다 도움'), top('xgi', '기대 공격포인트 xGI', (v) => v.toFixed(2)), top('min', '최다 출전(분)'), top('form', '최근 폼 (FPL)'), top('pts', 'FPL 포인트')].join('');
+  const hasEspn = P.some((p) => p.es);
+  $('#statsDesc').textContent = isFpl
+    ? `프리미어리그 기준 시즌 누적 · FPL(판타지 공식)${hasEspn ? ' + ESPN 세부 기록' : ''} · ${state.players.gw?.name || ''} · 열 제목을 누르면 정렬, 길게 누르거나 올리면 설명`
+    : 'ESPN 스쿼드 정보 (FPL 연결 실패 시 대체)';
+  if (isFpl) renderSquad(P);
+  else {
+    $('#statTabs').innerHTML = ''; $('#statLegend').innerHTML = ''; $('#leaders').innerHTML = '';
+    $('#playerTable').innerHTML = `<thead><tr><th>선수</th><th>포지션</th><th>번호</th><th>나이</th><th>국적</th></tr></thead><tbody>${P.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.pos ?? '-')}</td><td>${esc(p.jersey ?? '-')}</td><td>${esc(p.age ?? '-')}</td><td>${esc(p.nat ?? '-')}</td></tr>`).join('')}</tbody>`;
   }
-  const cols = isFpl
-    ? [['name', '선수'], ['pos', '포지션'], ['min', '출전(분)'], ['starts', '선발'], ['g', '골'], ['a', '도움'], ['xg', 'xG'], ['xa', 'xA'], ['xgi', 'xGI'], ['cs', '클린시트'], ['yc', '경고'], ['form', '폼'], ['pts', 'FPL점수']]
-    : [['name', '선수'], ['pos', '포지션'], ['jersey', '번호'], ['age', '나이'], ['nat', '국적']];
-  if (!cols.some(([k]) => k === ui.sortKey)) ui.sortKey = cols[2][0];
-  const rows = [...P].sort((a, b) => { const x = a[ui.sortKey], y = b[ui.sortKey]; return (typeof x === 'string' ? String(x).localeCompare(y) : (x ?? -1) - (y ?? -1)) * ui.sortDir; });
-  $('#playerTable').innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th data-sort="${k}" class="${typeof P[0][k] === 'number' ? 'num' : ''} ${ui.sortKey === k ? 'sorted' : ''}">${l}${ui.sortKey === k ? (ui.sortDir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map((p) => `<tr>${cols.map(([k]) => k === 'name' ? `<td><span class="av">${esc(p.jersey ?? p.name?.[0] ?? '')}</span>${esc(p.name)}${p.status && p.status !== 'a' ? ' <span title="결장/불확실">🩹</span>' : ''}</td>` : `<td class="${typeof p[k] === 'number' ? 'num' : ''}">${esc(['xg', 'xa', 'xgi'].includes(k) && p[k] != null ? Number(p[k]).toFixed(2) : k === 'form' && p[k] != null ? Number(p[k]).toFixed(1) : p[k] ?? '-')}</td>`).join('')}</tr>`).join('')}</tbody>`;
   const inj = P.filter((p) => p.news && ['d', 'i', 's'].includes(p.status));
   $('#injuries').innerHTML = inj.length ? inj.map((p) => `<div class="i ${p.status === 'i' || p.status === 's' || p.chance === 0 ? 'out' : ''}"><b>${esc(p.name)} ${p.chance != null ? `<span class="note">· 다음 경기 출전 가능성 ${p.chance}%</span>` : ''}</b>${esc(p.news)}<br/><span class="note">${p.newsAt ? timeAgo(p.newsAt) + ' 업데이트' : ''}</span></div>`).join('') : '<div class="empty">보고된 부상·결장 정보가 없어요. 🙌</div>';
 }
@@ -401,6 +399,7 @@ function ensureLivePolling() {
 
 // ------------------------------------------------------------------ boot
 const boot = createBootroom({ getState: () => state, loadDetail, openMatch });
+bindSquad(() => renderStats());
 let kop;
 
 function renderAll() {
@@ -458,8 +457,6 @@ document.addEventListener('click', (e) => {
   if (mv) { ui.mview = mv.dataset.mview; $$('[data-mview]').forEach((b) => b.classList.toggle('on', b === mv)); renderMatches(); return; }
   const tb = e.target.closest('[data-table]');
   if (tb) { ui.table = tb.dataset.table; $$('[data-table]').forEach((b) => b.classList.toggle('on', b === tb)); renderTable(); return; }
-  const th = e.target.closest('th[data-sort]');
-  if (th) { const k = th.dataset.sort; ui.sortDir = ui.sortKey === k ? -ui.sortDir : -1; ui.sortKey = k; renderStats(); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
 $('#newsSearch').addEventListener('input', () => { ui.newsLimit = 30; renderNews(); });

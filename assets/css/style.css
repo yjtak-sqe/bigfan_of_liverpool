@@ -343,6 +343,18 @@ table.tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line); white-sp
 table.tbl td.num, table.tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
 table.tbl tr.lfc td { background: var(--red-soft); font-weight: 700; color: var(--red-deep); }
 table.tbl tr:hover td { background: #fbf8f5; }
+/* 스쿼드 스탯: 포지션 탭 */
+.stat-tabs { margin-bottom: 14px; }
+table.squad th.name-col, table.squad td.name-col { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 var(--line); }
+table.squad th.name-col { z-index: 2; }
+table.squad td.sorted { background: var(--red-soft); font-weight: 700; color: var(--red-deep); }
+table.squad tr:hover td.name-col { background: #fbf8f5; }
+table.squad tr.dim td { color: #a3a7ad; }
+table.squad .pn { display: inline-flex; flex-direction: column; line-height: 1.2; vertical-align: middle; font-weight: 700; }
+table.squad .pn small { font-weight: 400; font-size: 11px; color: var(--muted); }
+.stat-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 2px 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.stat-legend b { flex-basis: 100%; color: var(--ink); font-size: 12.5px; }
+.stat-legend em { font-style: normal; font-weight: 700; color: var(--ink); margin-right: 3px; }
 .av { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; font-family: var(--display); font-size: 14px; margin-right: 8px; vertical-align: middle; }
 .pos { font-size: 10.5px; color: var(--muted); margin-left: 6px; }
 .zone { display: inline-block; width: 4px; height: 18px; border-radius: 2px; vertical-align: middle; margin-right: 8px; background: transparent; }
