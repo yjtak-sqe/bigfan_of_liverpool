@@ -533,6 +533,12 @@ async function collectPlayers() {
       const r = roster.find((x) => keys.includes(fold(x.last || '').toLowerCase()))
         || roster.find((x) => keys.some((k) => k.length > 3 && fold(x.name).toLowerCase().includes(k)));
       if (r) { p.jersey = r.jersey; p.age = r.age; p.nat = r.nat; p.espnId = r.id; }
+      // 포지션: FPL은 윙어를 미드필더로 묶는 경우가 많아 ESPN 스쿼드 구분(G/D/M/F)을 우선, 수동 지정이 있으면 그걸 최우선
+      p.fplPos = p.pos;
+      const espnPos = { G: 'GK', D: 'DEF', M: 'MID', F: 'FWD' }[String(r?.pos || '').toUpperCase()[0]];
+      if (espnPos) p.pos = espnPos;
+      const ov = (CFG.positionOverrides || {})[p.name];
+      if (ov) p.pos = ov;
     }
     if (roster && seasonYear) {
       const es = await track('espn:player-stats', () => collectEspnSeasonStats(roster, seasonYear, prevPlayers));

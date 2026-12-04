@@ -1,5 +1,6 @@
 // 스쿼드 스탯 — 포지션별 탭 (골키퍼 · 수비수 · 미드필더 · 공격수)
 // 데이터: FPL(프리미어리그 판타지 공식) + ESPN 시즌 누적 기록 (p.es). 모두 프리미어리그 경기 기준.
+// 포지션(p.pos)은 수집기에서 ESPN 스쿼드 구분 기준으로 정함 → 윙어는 공격수 탭
 import { $, esc, store } from './ui.js';
 import { playerKo } from './ko.js';
 
@@ -87,7 +88,7 @@ export const TABS = [
     leaders: [['ga', '공격 포인트'], ['kp', '키패스'], ['passPct', '패스 성공률'], ['rec', '볼 회수']],
   },
   {
-    id: 'FWD', label: '공격수', icon: '⚽',
+    id: 'FWD', label: '공격수·윙어', icon: '⚽',
     sort: 'g',
     cols: [
       ...BASE, C.g, C.a,

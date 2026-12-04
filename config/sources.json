@@ -65,6 +65,9 @@
     { "id": "bascombe", "name": "Chris Bascombe", "ko": "크리스 배스컴", "outlet": "The Telegraph", "tier": "t2", "beat": "칼럼·오피니언 중심, 구단 철학과 의사결정 비평" },
     { "id": "steele", "name": "Lewis Steele", "ko": "루이스 스틸", "outlet": "Daily Mail", "tier": "t3", "beat": "리버풀 담당. 단독 보도도 있지만 교차 확인 권장" }
   ],
+  "positionOverrides": {
+    "_note": "스쿼드 스탯 탭 분류 수동 지정 (FPL 표기 이름 → GK/DEF/MID/FWD). 기본은 ESPN 스쿼드 구분, 없으면 FPL"
+  },
   "naverCafe": {
     "_note": "네이버 검색 API(카페글) 결과를 가공 없이 별도 칸에 표시. 이 데이터는 분석·브리핑에 쓰지 않음 (검색 API 특약)",
     "id": "lfckorea",
