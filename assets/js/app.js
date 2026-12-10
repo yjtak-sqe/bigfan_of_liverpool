@@ -471,7 +471,8 @@ async function refresh(first = false) {
   const prevMeta = state.meta?.updated;
   const prevLive = state.live?.live ? `${state.live.live.home.score}-${state.live.live.away.score}` : null;
   const [meta, live] = await Promise.all([loadData('meta.json'), loadData('live.json')]);
-  state.live = live;
+  // live.json 이 오래됐으면(수집 지연) 그 안의 '진행 중/다음 경기'는 믿지 않음 → 경기 목록·ESPN 직접 조회로 판단
+  state.live = live && Date.now() - new Date(live.updated || 0).getTime() < STALE_MS ? live : null;
   if (!first && meta?.updated === prevMeta) { renderScoreboard(); ensureLivePolling(); maybeDirect(); return; }
   state.meta = meta;
   const prevIds = new Set((state.news?.items || []).map((n) => n.id));
