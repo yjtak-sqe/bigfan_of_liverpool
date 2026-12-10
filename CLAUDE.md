@@ -6,6 +6,7 @@
 - `index.html`, `assets/` — 정적 웹페이지 (빌드 없음, ES 모듈)
 - `scripts/collect.mjs` — 수집기. GitHub Actions(`.github/workflows/collect.yml`)가 15분마다 실행해 결과를 **`data` 브랜치**에 강제 푸시(커밋 1개 유지). main 에 데이터 파일을 커밋하지 말 것.
 - `config/sources.json` — 피드·기자 티어·디렉토리
+- `assets/js/espn.js` — ESPN 경기·순위·상세 정리 (수집기와 페이지가 같이 씀 → DOM·Node 전용 기능 쓰지 말 것). 수집이 20분 넘게 밀리면 페이지가 이걸로 ESPN을 직접 불러 일정·결과·순위를 갱신
 - `content/briefing.json` — Claude가 직접 쓰는 브리핑 (사람이 읽는 요약)
 - `content/tactics.json` — 싱크로율 키워드, 용어 사전, 선수/상대팀 한글 표기
 - `scripts/naver-cafe.mjs` — 네이버 카페(lfckorea) 최신 공개글. NAVER API HUB 검색 API 결과를 data 브랜치 `cafe.json` 에 그대로 저장 (시크릿 `NAVER_API_HUB_CLIENT_ID`·`NAVER_API_HUB_CLIENT_SECRET`)

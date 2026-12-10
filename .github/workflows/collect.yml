@@ -18,6 +18,7 @@ on:
       - "scripts/**"
       - "config/**"
       - "content/tactics.json"
+      - "assets/js/espn.js"
       - ".github/workflows/collect.yml"
 
 permissions:

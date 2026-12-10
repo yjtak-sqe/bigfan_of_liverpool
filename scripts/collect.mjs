@@ -17,6 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { XMLParser } from 'fast-xml-parser';
 import { translateNews } from './translate.mjs';
+import { normEvent as sharedNormEvent, normSummary as sharedNormSummary, normStandings, mergeMatches } from '../assets/js/espn.js';
 import { collectNaverCafe } from './naver-cafe.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -288,39 +289,8 @@ async function collectNews() {
 
 // ------------------------------------------------------------------ ESPN matches
 const COMP = Object.fromEntries(CFG.competitions.map((c) => [c.slug, c]));
-function scoreOf(s) { if (s == null) return null; if (typeof s === 'object') return num(s.displayValue ?? s.value); return num(s); }
-function normEvent(ev, slugHint) {
-  const c = ev.competitions?.[0] || {};
-  const cs = c.competitors || [];
-  const side = (x = {}) => ({
-    id: x.team?.id || x.id, name: x.team?.displayName || x.team?.name, short: x.team?.shortDisplayName || x.team?.displayName,
-    abbr: x.team?.abbreviation, score: scoreOf(x.score), shootout: num(x.shootoutScore), winner: !!x.winner, color: x.team?.color || null,
-  });
-  const home = side(cs.find((x) => x.homeAway === 'home') || cs[0]);
-  const away = side(cs.find((x) => x.homeAway === 'away') || cs[1]);
-  const st = c.status?.type || ev.status?.type || {};
-  const slug = ev.league?.slug || slugHint;
-  const isHome = home.id === TEAM;
-  const lfc = isHome ? home : away;
-  const opp = isHome ? away : home;
-  const note = (c.notes || []).map((n) => n.headline).filter(Boolean).join(' · ') || null;
-  let result = null;
-  if (st.completed && lfc.score != null && opp.score != null) {
-    const pens = (note || '').match(/^(.+?) win \d+-\d+ on penalties/i);
-    if (lfc.score > opp.score) result = 'W';
-    else if (lfc.score < opp.score) result = 'L';
-    else if (lfc.shootout != null && opp.shootout != null) result = lfc.shootout > opp.shootout ? 'W' : 'L';
-    else if (pens) result = /liverpool/i.test(pens[1]) ? 'W' : 'L';
-    else result = 'D';
-  }
-  return {
-    id: String(ev.id), date: ev.date || c.date, comp: slug, compKo: COMP[slug]?.ko || ev.league?.name || slug, compShort: COMP[slug]?.short || slug,
-    season: ev.season?.displayName || null, round: ev.week?.text || null, venue: c.venue?.fullName || null,
-    home, away, isHome, opp, result, note,
-    status: { state: st.state || 'pre', completed: !!st.completed, detail: st.detail || st.description || '', short: st.shortDetail || '', clock: c.status?.displayClock || ev.status?.displayClock || null, name: st.name || '' },
-    url: `https://www.espn.com/soccer/match/_/gameId/${ev.id}`,
-  };
-}
+// 경기·순위·상세 정리는 페이지와 같이 쓰는 assets/js/espn.js 에 있음
+const normEvent = (ev, slugHint) => sharedNormEvent(ev, slugHint, { team: TEAM, comps: COMP });
 async function collectMatches() {
   const tasks = [];
   for (const c of CFG.competitions) {
@@ -333,81 +303,16 @@ async function collectMatches() {
     if (t.slug === 'eng.1' && !teamInfo) teamInfo = { record: j.team?.recordSummary, standing: j.team?.standingSummary, season: j.season?.displayName };
     return (j.events || []).map((e) => normEvent(e, t.slug));
   }));
-  const map = new Map();
-  for (const m of lists.flat().filter(Boolean)) {
-    const old = map.get(m.id);
-    if (!old || (m.status.completed && !old.status.completed)) map.set(m.id, m);
-  }
+  const merged = mergeMatches(lists);
   const prev = await readJSON(path.join(OUT, 'matches.json'), { matches: [] });
-  if (map.size === 0 && prev.matches?.length) { console.warn('matches: keep previous'); return prev.matches; }
-  const matches = [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
+  if (merged.length === 0 && prev.matches?.length) { console.warn('matches: keep previous'); return prev.matches; }
+  const matches = merged;
   await writeJSON('matches.json', { updated: now(), team: teamInfo, matches });
   console.log(`matches: ${matches.length}`);
   return matches;
 }
 
-const STAT_KO = {
-  possessionPct: '점유율', totalShots: '슈팅', shotsOnTarget: '유효 슈팅', wonCorners: '코너킥', accuratePasses: '패스 성공',
-  totalPasses: '패스 시도', passPct: '패스 성공률', totalCrosses: '크로스', accurateCrosses: '정확한 크로스', totalLongBalls: '롱볼',
-  effectiveTackles: '태클 성공', totalTackles: '태클 시도', interceptions: '인터셉트', effectiveClearance: '걷어내기', blockedShots: '슈팅 블록',
-  foulsCommitted: '파울', offsides: '오프사이드', saves: '선방', yellowCards: '경고', redCards: '퇴장',
-};
-function normSummary(sum, m) {
-  const teams = sum.boxscore?.teams || [];
-  const byTeam = {};
-  for (const t of teams) {
-    const o = {};
-    for (const s of t.statistics || []) {
-      let v = num(s.displayValue ?? s.value);
-      if (v != null && /Pct$/.test(s.name) && s.name !== 'possessionPct' && v <= 1) v = Math.round(v * 100);
-      o[s.name] = v;
-    }
-    byTeam[t.team?.id] = o;
-  }
-  const hid = m.home.id, aid = m.away.id;
-  const stats = Object.keys(STAT_KO)
-    .filter((k) => byTeam[hid]?.[k] != null || byTeam[aid]?.[k] != null)
-    .map((k) => ({ key: k, label: STAT_KO[k], home: byTeam[hid]?.[k] ?? null, away: byTeam[aid]?.[k] ?? null }));
-
-  const lineups = {}; const formations = {}; const xg = {};
-  for (const r of sum.rosters || []) {
-    const tid = r.team?.id; const side = tid === hid ? 'home' : tid === aid ? 'away' : r.homeAway;
-    formations[side] = r.formation || null;
-    let teamXg = 0; let hasXg = false;
-    lineups[side] = (r.roster || []).map((p) => {
-      const st = Object.fromEntries((p.stats || []).map((s) => [s.name, num(s.value ?? s.displayValue)]));
-      if (st.expectedGoals != null) { teamXg += st.expectedGoals; hasXg = true; }
-      return {
-        name: p.athlete?.displayName, short: p.athlete?.shortName || p.athlete?.displayName, last: p.athlete?.lastName || null,
-        jersey: p.jersey || p.athlete?.jersey || null, pos: p.position?.abbreviation || null, posName: p.position?.displayName || p.position?.name || null,
-        starter: !!p.starter, place: num(p.formationPlace), subIn: !!(p.subbedIn?.didSub ?? p.subbedIn), subOut: !!(p.subbedOut?.didSub ?? p.subbedOut),
-        g: st.totalGoals ?? null, a: st.goalAssists ?? null, sh: st.totalShots ?? null, sot: st.shotsOnTarget ?? null,
-        yc: st.yellowCards ?? null, rc: st.redCards ?? null, xg: st.expectedGoals ?? null,
-      };
-    });
-    if (hasXg) xg[side] = Math.round(teamXg * 100) / 100;
-  }
-  const events = (sum.keyEvents || []).map((e) => ({
-    min: e.clock?.displayValue || '', type: e.type?.type || '', typeText: e.type?.text || '', text: clip(e.text || e.shortText || '', 400),
-    teamId: e.team?.id || null, players: (e.participants || []).map((p) => p.athlete?.displayName).filter(Boolean), scoring: !!e.scoringPlay,
-  }));
-  const leaders = [];
-  for (const L of sum.leaders || []) {
-    for (const cat of L.leaders || []) {
-      const top = cat.leaders?.[0];
-      if (!top) continue;
-      leaders.push({ teamId: L.team?.id, cat: cat.name, label: cat.displayName, player: top.athlete?.displayName, value: top.displayValue, summary: top.summary || '' });
-    }
-  }
-  const art = sum.article || (sum.news?.articles || [])[0] || null;
-  return {
-    id: m.id, updated: now(), comp: m.comp, compKo: m.compKo, date: m.date, venue: sum.gameInfo?.venue?.fullName || m.venue,
-    attendance: sum.gameInfo?.attendance || null, referee: (sum.gameInfo?.officials || [])[0]?.displayName || null,
-    home: m.home, away: m.away, status: m.status, result: m.result,
-    stats, formations, lineups, events, leaders, xg,
-    article: art ? { headline: art.headline || null, description: clip(art.description || '', 240), url: art.links?.web?.href || null } : null,
-  };
-}
+const normSummary = (sum, m) => sharedNormSummary(sum, m, now());
 async function collectMatchDetails(matches, { force = [] } = {}) {
   const nowMs = Date.now();
   const targets = [];
@@ -434,20 +339,7 @@ async function collectStandings() {
   for (const slug of ['eng.1', 'uefa.champions']) {
     const r = await track(`espn:standings:${slug}`, async () => {
       const j = await get(`${ESPN_V2}/${slug}/standings`);
-      const groups = j.children?.length ? j.children : [j];
-      const tables = groups.map((g) => ({
-        name: g.name || j.name,
-        entries: (g.standings?.entries || []).map((e) => {
-          const s = Object.fromEntries((e.stats || []).map((x) => [x.name || x.type, num(x.value ?? x.displayValue)]));
-          return {
-            id: e.team?.id, name: e.team?.displayName, short: e.team?.shortDisplayName || e.team?.displayName, abbr: e.team?.abbreviation,
-            rank: s.rank ?? null, p: s.gamesPlayed ?? null, w: s.wins ?? null, d: s.ties ?? null, l: s.losses ?? null,
-            gf: s.pointsFor ?? null, ga: s.pointsAgainst ?? null, gd: s.pointDifferential ?? null, pts: s.points ?? null,
-            note: e.note?.description || null, noteColor: e.note?.color || null,
-          };
-        }).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)),
-      }));
-      return { tables, count: tables.reduce((n, t) => n + t.entries.length, 0) };
+      return normStandings(j);
     });
     if (r) out[slug] = r;
   }

@@ -8,6 +8,7 @@ import { pitchSVG } from './pitch.js';
 import { createBootroom } from './bootroom.js';
 import { setDict, eventKo, noteKo, recapKo, subTimes, posKo, playerKo } from './ko.js';
 import { renderSquad, bindSquad } from './stats.js';
+import { ESPN_V2, normEvent, mergeMatches, normStandings, normSummary } from './espn.js';
 
 const state = {
   news: null, matches: null, live: null, standings: null, players: null, reactions: null, meta: null,
@@ -29,9 +30,61 @@ async function loadLocal(path) {
 }
 async function loadDetail(id) {
   if (detailCache.has(id) && Date.now() - detailCache.get(id).t < 120_000) return detailCache.get(id).d;
-  const d = await loadData(`match/${id}.json`);
+  let d = await loadData(`match/${id}.json`);
+  // 수집이 늦어 상세가 없거나(방금 끝난 경기) 경기 중이면 ESPN에서 바로 받아옴
+  const m = (state.matches?.matches || []).find((x) => x.id === id);
+  if (m && m.status.state !== 'pre' && (!d || m.status.state === 'in' || (m.status.completed && !d.status?.completed))) {
+    try {
+      const r = await fetch(`${ESPN}/${m.comp}/summary?event=${id}`, { cache: 'no-store' });
+      if (r.ok) d = { ...normSummary(await r.json(), m), direct: true };
+    } catch { /* 수집본 그대로 */ }
+  }
   if (d) detailCache.set(id, { d, t: Date.now() });
   return d;
+}
+
+// ------------------------------------------------------------------ ESPN 직접 갱신
+// GitHub 예약 수집이 늦어지면(20분 이상) 페이지가 ESPN에서 일정·결과·순위를 직접 받아와 덮어씀.
+// 뉴스·반응·스탯은 수집기 몫이라 그대로.
+const STALE_MS = 20 * 6e4;
+const DIRECT_EVERY_MS = 10 * 6e4;
+const direct = { at: 0, busy: false, matches: null, standings: null };
+const collectedAt = () => new Date(state.meta?.updated || 0).getTime();
+function applyDirect() {
+  if (!direct.at || direct.at <= collectedAt()) return false;
+  if (direct.matches?.length && state.matches) {
+    const byId = new Map((state.matches.matches || []).map((m) => [m.id, m]));
+    for (const m of direct.matches) byId.set(m.id, m);
+    state.matches = { ...state.matches, matches: [...byId.values()].sort((a, b) => String(a.date).localeCompare(String(b.date))), directAt: new Date(direct.at).toISOString() };
+  }
+  if (direct.standings && state.standings) state.standings = { ...state.standings, ...direct.standings, updated: new Date(direct.at).toISOString(), direct: true };
+  return true;
+}
+async function refreshDirect() {
+  if (direct.busy || Date.now() - collectedAt() < STALE_MS || Date.now() - direct.at < DIRECT_EVERY_MS) return false;
+  direct.busy = true;
+  try {
+    const team = CONFIG.teamId;
+    const comps = Object.fromEntries((state.sources?.competitions || []).map((c) => [c.slug, c]));
+    const slugs = Object.keys(comps).filter((s) => s !== 'club.friendly');
+    const getJ = async (url) => { try { const r = await fetch(url, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } };
+    const lists = await Promise.all(slugs.flatMap((slug) => ['', '?fixture=true'].map(async (q) => {
+      const j = await getJ(`${ESPN}/${slug}/teams/${team}/schedule${q}`);
+      return (j?.events || []).map((e) => normEvent(e, slug, { team, comps }));
+    })));
+    const matches = mergeMatches(lists);
+    const standings = {};
+    for (const slug of ['eng.1', 'uefa.champions']) {
+      const j = await getJ(`${ESPN_V2}/${slug}/standings`);
+      if (j) { const s = normStandings(j); if (s.count) standings[slug] = s; }
+    }
+    if (!matches.length && !Object.keys(standings).length) return false;
+    Object.assign(direct, { at: Date.now(), matches, standings: Object.keys(standings).length ? standings : null });
+    return applyDirect();
+  } finally { direct.busy = false; }
+}
+async function maybeDirect() {
+  if (await refreshDirect()) { renderScoreboard(); renderMatches(); renderTable(); renderSources(); boot.refresh(); ensureLivePolling(); }
 }
 
 // ------------------------------------------------------------------ hero scoreboard
@@ -58,8 +111,10 @@ function renderScoreboard() {
     return;
   }
   const upd = state.meta?.updated;
-  status.className = `status-pill ${upd && Date.now() - new Date(upd) < 40 * 6e4 ? 'ok' : ''}`;
-  status.querySelector('span').textContent = upd ? `업데이트 ${timeAgo(upd)}` : '데이터 대기 중';
+  const directFresh = direct.at && Date.now() - direct.at < 30 * 6e4 && direct.at > collectedAt();
+  status.className = `status-pill ${(upd && Date.now() - new Date(upd) < 40 * 6e4) || directFresh ? 'ok' : ''}`;
+  status.title = directFresh ? `경기·순위는 ESPN에서 직접 갱신 (${timeAgo(new Date(direct.at).toISOString())}) · 뉴스 등 자동 수집은 ${upd ? timeAgo(upd) : '-'}` : '';
+  status.querySelector('span').textContent = directFresh ? `경기 실시간 · 뉴스 ${timeAgo(upd)}` : upd ? `업데이트 ${timeAgo(upd)}` : '데이터 대기 중';
   if (!next) {
     const last = ms.filter((m) => m.status.completed).slice(-1)[0];
     box.innerHTML = last ? scoreboardFinal(last) : `<div class="sb-top"><span class="comp">MY ANFIELD</span><span>첫 데이터 수집을 기다리는 중</span></div><div class="sb-main"><div class="sb-team home lfc">LIVERPOOL</div><div class="sb-count">YNWA</div><div class="sb-team away">—</div></div>`;
@@ -342,6 +397,10 @@ function renderTable() {
 function renderSources() {
   const S = state.sources;
   if (!S) return;
+  const upd = state.meta?.updated;
+  const stale = !upd || Date.now() - new Date(upd) > 60 * 6e4;
+  $('#runNow').innerHTML = `<span>마지막 자동 수집 <b>${upd ? `${esc(timeAgo(upd))} (${esc(kstFull(upd))})` : '-'}</b>${stale ? ` · GitHub 예약 실행이 밀리고 있어요.${direct.at > collectedAt() ? ` 경기·순위는 ESPN에서 직접 받아왔어요 (${esc(timeAgo(new Date(direct.at).toISOString()))}).` : ''}` : ''}</span>
+    <a class="btn sm ${stale ? 'red' : ''}" href="https://github.com/${CONFIG.owner}/${CONFIG.repo}/actions/workflows/collect.yml" target="_blank" rel="noopener">GitHub에서 지금 수집 실행 ↗</a>`;
   const news = state.news?.items || [];
   $('#people').innerHTML = S.people.map((p) => {
     const cnt = news.filter((n) => n.person === p.id).length;
@@ -413,11 +472,12 @@ async function refresh(first = false) {
   const prevLive = state.live?.live ? `${state.live.live.home.score}-${state.live.live.away.score}` : null;
   const [meta, live] = await Promise.all([loadData('meta.json'), loadData('live.json')]);
   state.live = live;
-  if (!first && meta?.updated === prevMeta) { renderScoreboard(); ensureLivePolling(); return; }
+  if (!first && meta?.updated === prevMeta) { renderScoreboard(); ensureLivePolling(); maybeDirect(); return; }
   state.meta = meta;
   const prevIds = new Set((state.news?.items || []).map((n) => n.id));
   const [news, matches, standings, players, reactions, cafe] = await Promise.all(['news.json', 'matches.json', 'standings.json', 'players.json', 'reactions.json', 'cafe.json'].map(loadData));
   Object.assign(state, { news, matches, standings, players, reactions, cafe });
+  applyDirect(); // 직접 받아둔 게 수집본보다 새로우면 그걸로
   if (!first && news) {
     const fresh = news.items.filter((n) => !prevIds.has(n.id));
     if (fresh.length) toast(`🔔 새 소식 <b>${fresh.length}건</b> 감지 — ${esc(fresh[0].source)}: ${esc(tTitle(fresh[0]).slice(0, 60))}`);
@@ -426,6 +486,7 @@ async function refresh(first = false) {
   if (prevLive && nowLive && prevLive !== nowLive) { kop?.celebrate(); toast(`⚽ 골! ${nowLive}`); }
   renderAll();
   ensureLivePolling();
+  maybeDirect();
 }
 
 async function main() {
