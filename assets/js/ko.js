@@ -16,7 +16,8 @@ export function setDict(tactics) {
     const ko = TEAM.get(fold(en));
     if (ko) for (const a of alias.split('|')) TEAM.set(fold(a), ko);
   }
-  PLAYERS = Object.entries(tactics?.playersKo || {}).map(([en, ko]) => {
+  // displayKo: 화면 표기 전용 (뉴스 언급 집계에는 안 씀 — 예: Bradley 는 Barcola 기사와 헷갈려 집계에서 뺌)
+  PLAYERS = Object.entries({ ...(tactics?.displayKo || {}), ...(tactics?.playersKo || {}) }).filter(([en]) => !en.startsWith('_')).map(([en, ko]) => {
     const k = fold(en).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return { end: new RegExp(`(^|\\s)${k}$`), any: new RegExp(`(^|\\s)${k}(\\s|$)`), ko: clean(ko) };
   });

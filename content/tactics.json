@@ -14,6 +14,10 @@
     { "key": "fatigue", "ko": "체력·로테이션 영향이 보였다", "short": "체력·로테이션", "re": "fatigue|tired|rotation|rotat(ed|e)\\b|legs|congest|schedule|체력|로테이션|피로|일정" },
     { "key": "character", "ko": "투지·멘탈로 버텼다", "short": "투지·멘탈", "re": "character|resilien|fight(back)?|spirit|late winner|comeback|stoppage[- ]time|투지|정신력|극장골|역전|집념" }
   ],
+  "displayKo": {
+    "_note": "화면 표기 전용 한글 이름 (뉴스 언급·싱크로율 집계에는 쓰지 않음)",
+    "Bradley": "브래들리"
+  },
   "playersKo": {
     "Wirtz": "비르츠", "Barcola": "바르콜라", "Szoboszlai": "소보슬라이|소보슬러이", "Isak": "이삭",
     "van Dijk": "반 ?다이크|판 ?데이크", "Mac Allister": "맥 ?알리스터",
