@@ -118,7 +118,7 @@ const CKEY = 'bfl.statsComp.v1';
 const st = { tab: store.get(KEY, 'MID'), comp: store.get(CKEY, 'all'), sort: {} };
 
 // ---- 대회 보기: 전체 / 프리미어리그 / 챔스 / 카라바오컵 / FA컵
-// 프리미어리그는 FPL(xG·xA·기대 실점 포함) + ESPN, 다른 대회와 '전체'는 ESPN 기록만 (xG 계열 없음)
+// 프리미어리그는 FPL + ESPN, 다른 대회와 '전체'는 ESPN 경기별 기록 합계 (xG도 ESPN 경기별 값의 합)
 const ADD_KEYS = (rows) => [...new Set(rows.flatMap((r) => Object.keys(r || {})))];
 function sumComps(comp) {
   const list = Object.values(comp || {});
@@ -131,7 +131,7 @@ function fromEspn(p, es) {
   const base = { id: p.id, name: p.name, full: p.full, pos: p.pos, jersey: p.jersey, status: p.status };
   if (!es) return { ...base, min: 0, es: null };
   const gk = p.pos === 'GK'; // 클린시트·실점·선방은 골키퍼만 (ESPN은 필드 선수에도 0으로 채워 보내는 경우가 있음)
-  return { ...base, es, min: es.emin ?? 0, g: es.eg ?? null, a: es.ea ?? null, yc: es.eyc ?? null, cs: gk ? es.ecs ?? null : null, gc: gk ? es.egc ?? null : null, sv: gk ? es.esv ?? null : null, ps: gk ? es.pks ?? null : null };
+  return { ...base, es, min: es.emin ?? 0, g: es.eg ?? null, a: es.ea ?? null, yc: es.eyc ?? null, xg: es.exg ?? null, xa: es.exa ?? null, xgc: gk ? es.exgc ?? null : null, cs: gk ? es.ecs ?? null : null, gc: gk ? es.egc ?? null : null, sv: gk ? es.esv ?? null : null, ps: gk ? es.pks ?? null : null };
 }
 function viewRows(P, comp) {
   if (comp === 'eng.1') return P; // FPL + ESPN(프리미어리그)
@@ -195,7 +195,7 @@ export function renderSquad(Pall, comps = []) {
   // 용어 풀이 + 데이터 출처
   const srcNote = st.comp === 'eng.1'
     ? '프리미어리그: FPL(판타지 공식) + ESPN 세부 기록'
-    : `${st.comp === 'all' ? '전체 대회 합계' : esc(opts.find((o) => o.slug === st.comp)?.ko || '')}: ESPN 기록 기준 · xG·xA·기대 실점은 FPL이 프리미어리그만 제공해서 '프리미어리그'에서만 보여요`;
+    : `${st.comp === 'all' ? '전체 대회 합계' : esc(opts.find((o) => o.slug === st.comp)?.ko || '')}: ESPN 경기별 선수 기록을 경기가 끝날 때마다 더한 값 (xG 포함)`;
   $('#statLegend').innerHTML = `<b>${tab.icon} ${tab.label} 지표 풀이</b>${cols.filter((c) => c.d).map((c) => `<span><em>${esc(c.l)}</em> ${esc(c.d)}</span>`).join('')}<span><em>-</em> 기록이 없거나 표본이 너무 적음 · 비율 지표 1위 카드는 ${minFor}분 이상 뛴 선수만</span><span><em>출처</em> ${srcNote}</span>`;
 }
 

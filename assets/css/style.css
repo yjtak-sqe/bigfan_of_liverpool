@@ -365,6 +365,10 @@ table.squad .pn small { font-weight: 400; font-size: 11px; color: var(--muted); 
 .inj .i { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--amber); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
 .inj .i.out { border-left-color: var(--loss); }
 .inj .i b { display: block; color: var(--ink); }
+.inj .i .back { margin: 4px 0 2px; font-size: 14px; color: var(--red-deep); }
+.inj .i .back.unknown { color: var(--muted); font-weight: 700; }
+.inj .i .dday { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: var(--red-soft); color: var(--red); font-size: 11.5px; font-weight: 800; }
+.inj .i .orig-news { display: block; font-size: 11.5px; }
 
 /* ---------------------------------------------------------------- sources */
 .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }

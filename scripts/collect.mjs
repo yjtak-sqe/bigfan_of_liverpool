@@ -362,6 +362,8 @@ const ESPN_STAT_KEYS = {
   cleanSheet: 'ecs', saves: 'esv', goalsConceded: 'egc', crossesCaught: 'ccl', punches: 'pun', smothers: 'smo', bigChanceSaves: 'bcs',
   penaltyKicksFaced: 'pkf', penaltyKicksSaved: 'pks',
   totalGoals: 'eg', goalAssists: 'ea', yellowCards: 'eyc', redCards: 'erc',
+  ballRecovery: 'erec', // 경기별 기록에서는 recoveries 대신 이 이름
+  expectedGoals: 'exg', expectedAssists: 'exa', expectedGoalsConceded: 'exgc',
 };
 function pickEspnStats(j) {
   const o = {};
@@ -371,31 +373,50 @@ function pickEspnStats(j) {
   }
   return Object.keys(o).length ? o : null;
 }
-// 대회별(프리미어리그·챔스·카라바오컵·FA컵) 시즌 누적. types/0 = 그 대회 시즌 전체 합계 (컵은 라운드별로 나뉘어 있어 합계가 필요)
+// 대회별(프리미어리그·챔스·카라바오컵·FA컵) 선수 기록 = 끝난 경기마다 ESPN 경기별 선수 기록을 받아 직접 합산.
+// ESPN 시즌 합계(특히 컵 대회)는 경기 후 몇 시간~하루씩 늦게 반영돼서 경기별 기록을 씀.
+// 끝난 경기는 한 번 받아 player-match-stats.json 에 캐시하고, 끝난 지 30시간 안이면 1시간마다 다시 받아 ESPN 정정을 반영.
 const STAT_COMPS = () => CFG.competitions.map((c) => c.slug).filter((s) => s !== 'club.friendly');
-async function collectEspnSeasonStats(roster, year, prev) {
-  // 선수 30여 명 × 대회 4개라 1시간에 한 번만 새로 받고, 그 사이엔 이전 값을 그대로 씀
-  if (prev?.espnAt && Date.now() - new Date(prev.espnAt).getTime() < 55 * 6e4 && prev.espnComp) return { at: prev.espnAt, comp: prev.espnComp, count: Object.keys(prev.espnComp).length, cached: true };
-  const comp = {}; // athleteId -> { slug: stats }
-  const jobs = roster.flatMap((r) => STAT_COMPS().map((slug) => ({ id: r.id, slug })));
-  let fail = 0;
-  await pool(jobs, 5, async ({ id, slug }) => {
-    for (const type of [0, 1]) {
-      try {
-        const j = await get(`${ESPN_CORE}/leagues/${slug}/seasons/${year}/types/${type}/athletes/${id}/statistics?lang=en&region=us`, { retries: 0, timeout: 12000 });
-        const s = pickEspnStats(j);
-        if (s && (s.app || s.emin)) (comp[id] ||= {})[slug] = s;
-        return;
-      } catch (e) {
-        if (!/HTTP 404/.test(e.message)) { fail++; return; }
-      }
+async function collectMatchPlayerStats(matches) {
+  const file = path.join(OUT, 'player-match-stats.json');
+  const cache = await readJSON(file, {});
+  const done = (matches || []).filter((m) => m.status?.completed && STAT_COMPS().includes(m.comp));
+  const fresh = (m) => Date.now() - new Date(m.date).getTime() < 30 * 36e5;
+  const need = done.filter((m) => !cache[m.id] || (fresh(m) && Date.now() - new Date(cache[m.id].at).getTime() > 55 * 6e4)).slice(0, 40);
+  let got = 0; let fail = 0;
+  for (const m of need) {
+    const base = `${ESPN_CORE}/leagues/${m.comp}/events/${m.id}/competitions/${m.id}/competitors/${TEAM}/roster`;
+    try {
+      const roster = await get(`${base}?lang=en&region=us`, { retries: 1, timeout: 15000 });
+      const played = (roster.entries || []).filter((e) => e.starter || e.subbedIn?.didSub);
+      const players = {}; let miss = 0;
+      await pool(played, 5, async (e) => {
+        try {
+          const s = pickEspnStats(await get(`${base}/${e.playerId}/statistics/0?lang=en&region=us`, { retries: 1, timeout: 12000 }));
+          if (s) players[e.playerId] = { ...s, app: 1, est: e.starter ? 1 : 0 };
+        } catch (err) { if (!/HTTP 404/.test(err.message)) miss++; }
+      });
+      if (!miss && Object.keys(players).length) { cache[m.id] = { comp: m.comp, date: m.date, at: now(), players }; got++; }
+      else fail++;
+    } catch { fail++; }
+  }
+  // 목록에 없는(지난 시즌 등) 경기는 정리
+  const ids = new Set(done.map((m) => m.id));
+  for (const k of Object.keys(cache)) if (!ids.has(k)) delete cache[k];
+  await writeJSON('player-match-stats.json', cache);
+  if (!Object.keys(cache).length && fail) throw new Error(`ESPN 경기별 선수 기록 실패 ${fail}경기`);
+  // 선수 × 대회 합계
+  const comp = {};
+  for (const c of Object.values(cache)) {
+    for (const [id, s] of Object.entries(c.players)) {
+      const t = ((comp[id] ||= {})[c.comp] ||= {});
+      for (const [k, v] of Object.entries(s)) t[k] = Math.round(((t[k] || 0) + (Number(v) || 0)) * 1000) / 1000;
     }
-  });
-  if (!Object.keys(comp).length && fail) throw new Error(`ESPN 선수 기록 실패 ${fail}건`);
-  return { at: now(), comp, count: Object.keys(comp).length };
+  }
+  return { at: now(), comp, count: Object.keys(cache).length, note: `${Object.keys(cache).length}경기 합산${got ? ` · 새로 ${got}경기` : ''}${fail ? ` · 다음에 다시 ${fail}경기` : ''}`, ok: true };
 }
 
-async function collectPlayers() {
+async function collectPlayers(matches = []) {
   const out = { updated: now(), source: null, players: [] };
   const prevPlayers = await readJSON(path.join(OUT, 'players.json'), null);
   let seasonYear = null;
@@ -442,7 +463,8 @@ async function collectPlayers() {
       if (ov) p.pos = ov;
     }
     if (roster && seasonYear) {
-      const es = await track('espn:player-stats', () => collectEspnSeasonStats(roster, seasonYear, prevPlayers));
+      const es = await track('espn:player-stats', () => collectMatchPlayerStats(matches));
+      if (es?.note && health['espn:player-stats']) health['espn:player-stats'].note = es.note;
       const src = es || (prevPlayers?.espnComp ? { at: prevPlayers.espnAt, comp: prevPlayers.espnComp } : null);
       if (src) {
         out.espnAt = src.at; out.espnComp = src.comp;
@@ -583,15 +605,15 @@ async function fullRun() {
   await fs.mkdir(OUT, { recursive: true });
   const only = args.only ? String(args.only).split(',') : null;
   const want = (k) => !only || only.includes(k);
-  let players = (await readJSON(path.join(OUT, 'players.json'), { players: [] })).players;
-  if (want('players')) players = (await collectPlayers()) || players;
-  buildRelevance((players || []).map((p) => p.name));
   let matches = (await readJSON(path.join(OUT, 'matches.json'), { matches: [] })).matches;
   if (want('matches')) {
     matches = (await collectMatches()) || matches;
     await collectMatchDetails(matches);
     await writeLive(matches);
   }
+  let players = (await readJSON(path.join(OUT, 'players.json'), { players: [] })).players;
+  if (want('players')) players = (await collectPlayers(matches)) || players;
+  buildRelevance((players || []).map((p) => p.name));
   if (want('standings')) await collectStandings();
   let news = (await readJSON(path.join(OUT, 'news.json'), { items: [] })).items;
   if (want('news')) news = (await collectNews()) || news;

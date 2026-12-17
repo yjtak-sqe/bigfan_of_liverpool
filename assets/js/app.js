@@ -6,7 +6,7 @@ import { $, $$, esc, kst, kstFull, kstDate, kstTime, timeAgo, tierBadge, KIND, t
 import { initKop } from './anfield.js';
 import { pitchSVG } from './pitch.js';
 import { createBootroom } from './bootroom.js';
-import { setDict, eventKo, noteKo, recapKo, subTimes, posKo, playerKo } from './ko.js';
+import { setDict, eventKo, noteKo, recapKo, subTimes, posKo, playerKo, injuryKo } from './ko.js';
 import { renderSquad, bindSquad } from './stats.js';
 import { ESPN_V2, normEvent, mergeMatches, normStandings, normSummary } from './espn.js';
 
@@ -377,8 +377,32 @@ function renderStats() {
     $('#statTabs').innerHTML = ''; $('#statComps').innerHTML = ''; $('#statLegend').innerHTML = ''; $('#leaders').innerHTML = '';
     $('#playerTable').innerHTML = `<thead><tr><th>선수</th><th>포지션</th><th>번호</th><th>나이</th><th>국적</th></tr></thead><tbody>${P.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.pos ?? '-')}</td><td>${esc(p.jersey ?? '-')}</td><td>${esc(p.age ?? '-')}</td><td>${esc(p.nat ?? '-')}</td></tr>`).join('')}</tbody>`;
   }
-  const inj = P.filter((p) => p.news && ['d', 'i', 's'].includes(p.status));
-  $('#injuries').innerHTML = inj.length ? inj.map((p) => `<div class="i ${p.status === 'i' || p.status === 's' || p.chance === 0 ? 'out' : ''}"><b>${esc(p.name)} ${p.chance != null ? `<span class="note">· 다음 경기 출전 가능성 ${p.chance}%</span>` : ''}</b>${esc(p.news)}<br/><span class="note">${p.newsAt ? timeAgo(p.newsAt) + ' 업데이트' : ''}</span></div>`).join('') : '<div class="empty">보고된 부상·결장 정보가 없어요. 🙌</div>';
+  renderInjuries(P);
+}
+
+// 부상·결장: FPL 메모에서 예상 복귀일을 뽑아 한국어로 (복귀 빠른 순 → 불투명 → 미정)
+function renderInjuries(P) {
+  const DAY = 864e5;
+  const ko = (p) => { const a = playerKo(p.full || p.name, true); return a !== (p.full || p.name) ? a : playerKo(p.name, true); };
+  const fmt = (d) => `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${'일월화수목금토'[d.getUTCDay()]})`;
+  const rows = P.filter((p) => p.news && ['d', 'i', 's'].includes(p.status)).map((p) => {
+    const info = injuryKo(p.news, p.newsAt, p.status);
+    const chance = p.chance ?? info.chance;
+    const days = info.back ? Math.ceil((info.back.getTime() - Date.now()) / DAY) : null;
+    let when; let order;
+    if (info.back && days > 0) { when = `<b class="back">복귀 예상 ${fmt(info.back)} <span class="dday">D-${days}</span></b>`; order = days; }
+    else if (info.back) { when = `<b class="back">복귀 예상일 지남 (${fmt(info.back)}) · 곧 복귀 가능</b>`; order = 0; }
+    else if (p.status === 'd' || (chance != null && chance > 0)) { when = `<b class="back">출전 불투명${chance != null ? ` · 다음 경기 가능성 ${chance}%` : ''}</b>`; order = 0.5; }
+    else if (info.unknown) { when = '<b class="back unknown">복귀 시점 미정</b>'; order = 9999; }
+    else { when = '<b class="back unknown">복귀 시점 정보 없음</b>'; order = 9998; }
+    const what = info.kind === 'suspended' ? '출장 정지' : info.part ? `${info.part} 부상` : info.kind === 'injury' ? '부상' : '결장';
+    return { p, info, when, order, what, out: p.status === 'i' || p.status === 's' || chance === 0 };
+  }).sort((a, b) => a.order - b.order);
+  $('#injuries').innerHTML = rows.length ? rows.map(({ p, when, what, out }) => `<div class="i ${out ? 'out' : ''}">
+      <b>${esc(ko(p))} <span class="note">· ${esc(what)}</span></b>
+      ${when}
+      <span class="note orig-news" title="FPL 원문">${esc(p.news)}${p.newsAt ? ` · ${esc(timeAgo(p.newsAt))} 업데이트` : ''}</span></div>`).join('')
+    : '<div class="empty">보고된 부상·결장 정보가 없어요. 🙌</div>';
 }
 
 // ------------------------------------------------------------------ league table
@@ -411,7 +435,7 @@ function renderSources() {
   }).join('');
   $('#directory').innerHTML = S.directory.map((g) => `<div class="dir-group"><h3>${esc(g.group)}</h3><div class="dir">${g.items.map((i) => `<a href="${esc(i.url)}" target="_blank" rel="noopener"><b>${esc(i.name)} ${tierBadge(i.tier)}</b><span>${esc(i.desc)}</span></a>`).join('')}</div></div>`).join('');
   const H = state.meta?.health || {};
-  const feedName = { ...Object.fromEntries(S.feeds.map((f) => [`feed:${f.id}`, f.name])), 'translate:microsoft': '🌐 자동 번역 (Microsoft)', 'naver:cafe': '☕ 네이버 카페 공개글' };
+  const feedName = { ...Object.fromEntries(S.feeds.map((f) => [`feed:${f.id}`, f.name])), 'translate:microsoft': '🌐 자동 번역 (Microsoft)', 'naver:cafe': '☕ 네이버 카페 공개글', 'espn:player-stats': '📊 경기별 선수 기록 (ESPN)' };
   const rows = Object.entries(H).sort(([a], [b]) => a.localeCompare(b));
   $('#health').innerHTML = rows.length ? `<thead><tr><th>소스</th><th>상태</th><th class="num">수집</th><th>마지막 시도</th></tr></thead><tbody>${rows.map(([k, v]) => `<tr><td>${esc(feedName[k] || k)}</td><td><span class="dot ${v.ok ? (v.warn ? 'warn' : 'ok') : 'bad'}"></span>${v.ok ? (v.note ? esc(v.note) : '정상') : esc(v.error || '실패')}</td><td class="num">${v.count ?? '-'}</td><td>${v.at ? timeAgo(v.at) : '-'}</td></tr>`).join('')}</tbody>`
     : '<tr><td class="empty">첫 수집 후 각 소스의 상태가 표시돼요.</td></tr>';

@@ -249,3 +249,36 @@ export function recapKo(m, d) {
   if (reds.length) lines.push(`퇴장 — ${reds.map((e) => { const w = cardWho(e.text) || { name: e.players[0], team: '' }; return `${playerKo(w.name, isLfcTeam(w.team))}${w.team ? `(${teamKo(w.team)})` : ''} ${e.min}`; }).join(', ')}`);
   return lines;
 }
+
+// ---- 부상·결장 (FPL 메모 → 한국어 + 예상 복귀일)
+// FPL 메모 예: "Knee injury - Expected back 30 Dec", "Hamstring injury - Unknown return date",
+//              "Knee injury - 50% chance of playing", "Suspended until 20 Dec"
+const INJ_KO = [
+  [/hamstring/i, '햄스트링'], [/knee/i, '무릎'], [/ankle/i, '발목'], [/foot|toe/i, '발'], [/achilles/i, '아킬레스건'],
+  [/calf/i, '종아리'], [/thigh|quad/i, '허벅지'], [/groin|adductor/i, '사타구니'], [/hip/i, '고관절'], [/back/i, '허리'],
+  [/shoulder/i, '어깨'], [/head|concussion/i, '머리·뇌진탕'], [/muscle|muscular/i, '근육'], [/illness|ill\b|virus/i, '질병'],
+  [/knock/i, '타박상'], [/rib/i, '갈비뼈'], [/wrist|hand|finger/i, '손·손목'], [/leg/i, '다리'], [/fitness/i, '컨디션'],
+];
+const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function dateFrom(day, mon, baseIso) {
+  const base = baseIso ? new Date(baseIso) : new Date();
+  const m = MON[String(mon).slice(0, 3).toLowerCase()];
+  if (m == null) return null;
+  let d = new Date(Date.UTC(base.getUTCFullYear(), m, Number(day), 12));
+  if (d.getTime() < base.getTime() - 30 * 864e5) d = new Date(Date.UTC(base.getUTCFullYear() + 1, m, Number(day), 12)); // 연말 → 다음 해
+  return d;
+}
+/** @returns {{ kind:'injury'|'suspended'|'doubt'|'other', part, back: Date|null, unknown: boolean, chance: number|null }} */
+export function injuryKo(news = '', newsAt = null, status = '') {
+  const s = String(news);
+  const part = (INJ_KO.find(([re]) => re.test(s.split(' - ')[0])) || [])[1] || null;
+  const back = s.match(/(?:expected back|until|return(?:s)? on)\s+(\d{1,2})\s+([A-Za-z]{3,})/i);
+  const chance = s.match(/(\d{1,3})%\s*chance/i);
+  return {
+    kind: /suspend/i.test(s) || status === 's' ? 'suspended' : chance ? 'doubt' : part || /injur/i.test(s) ? 'injury' : 'other',
+    part,
+    back: back ? dateFrom(back[1], back[2], newsAt) : null,
+    unknown: /unknown return/i.test(s),
+    chance: chance ? Number(chance[1]) : null,
+  };
+}
