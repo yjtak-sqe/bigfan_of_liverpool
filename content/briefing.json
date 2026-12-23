@@ -1,125 +1,177 @@
 {
   "_note": "Claude가 직접 조사·작성하는 브리핑. 'Claude야 브리핑 업데이트해줘'라고 요청하면 이 파일이 갱신됩니다. 자동 수집 데이터와 달리 사람이 읽기 좋게 정리한 요약본.",
-  "updated": "2026-12-04T12:00:00+09:00",
+  "updated": "2026-12-23T12:00:00+09:00",
   "author": "Claude",
-  "edition": "2026-27 시즌 · 12월 1주차",
-  "headline": "이라올라호, 리그 3위로 12월 강행군 돌입 — 첼시 원정이 첫 관문",
-  "lead": "13경기 7승 4무 2패(승점 25)로 3위. 최근 5경기 4승으로 흐름은 올라왔지만, 선덜랜드전에서 슈팅 27개를 퍼붓고도 2골에 그친 마무리 문제와 공격진 부상이 12월 강행군의 숙제다.",
+  "edition": "2026-27 시즌 · 12월 4주차",
+  "headline": "흔들린 12월 초, 토트넘 잡고 숨 돌린 리버풀 — 반다이크 공백 속 박싱데이 헐 원정",
+  "lead": "첼시 0-3, 포르투 1-2, 리즈 0-0으로 3경기 연속 이기지 못했다가 카라바오컵 본머스전(4-2)과 토트넘전(2-1)을 잡고 반등했다. 리그는 16경기 승점 29로 4위, 선두 아스널과는 8점 차. 반다이크의 무릎 상태와 아라우호의 경고 누적 징계 때문에, 박싱데이 헐 원정은 수비진 구성이 가장 큰 변수다.",
   "cards": [
     {
-      "tag": "팀 상황",
-      "title": "새 감독, 새 얼굴들",
-      "body": "아르네 슬롯이 5월 30일 경질된 뒤 6월 4일 안도니 이라올라가 2년 계약으로 부임했다. 여름엔 살라(트라브존스포르), 로버트슨(토트넘), 코나테가 자유계약으로 떠났고 커티스 존스는 인테르로 이적했다. 대신 바르콜라(PSG, 이적료는 매체별로 £1억700만~1억2300만 보도), 빅토르 무뇨스(오사수나), 제레미 자케(렌), 로날드 아라우호(바르셀로나 임대)가 합류했다."
+      "tag": "순위",
+      "title": "리그 4위 · 선두와 8점 차",
+      "body": "16경기 8승 5무 3패, 승점 29(득실 +7). 아스널(37)이 앞서 달리고 있고 맨시티(31)·브라이튼(30)·리버풀(29)이 2점 안에 붙어 있다. 5위 리즈(27)도 바로 뒤라, 연말 연초 리그 4경기 결과에 따라 순위가 크게 바뀔 수 있다."
     },
     {
       "tag": "최근 경기",
-      "title": "12/2 리버풀 2-1 선덜랜드 (안필드)",
-      "body": "9분 비르츠 선제골 → 33분 이시도르 동점(알리송의 실수성 실점) → 후반 추가시간 5분 바르콜라 결승골. 바르콜라의 리그 첫 골이었다. 점유율 69.3%, 슈팅 27-10, 코너킥 10-2로 경기를 지배했지만 크로스 40개 중 정확한 건 8개뿐이었다."
+      "title": "12월 2~3주 다섯 경기",
+      "body": "첼시 원정 0-3 패: 60분 바르콜라가 경고 두 장으로 퇴장, 유효 슈팅 2-10으로 밀렸다. 포르투 1-2 패(UCL): 60분 비르츠가 앞서갔지만 80분·89분 연속 실점으로 역전당했다. 리즈 0-0: 슈팅 18-12, 유효 슈팅 7-1로 앞섰지만 골이 없었다. 본머스 4-2 승(카라바오컵 8강): 무뇨스 2골 1도움, 맥코넬 1골 1도움, 니오니 1골로 젊은 선수들이 4강행을 이끌었다. 토트넘 2-1 승: 각포가 37분 선제골, 83분 바르콜라의 크로스를 머리로 받아 결승골을 넣었다."
     },
     {
-      "tag": "흐름",
-      "title": "11월 이후 성적",
-      "body": "아스널 0-1 패 → 페네르바체 2-3 패(UCL) 이후 반등. 팰리스 3-1, 맨유 4-0, 브뤼헤 3-0(UCL 원정), 에버턴 1-1, 선덜랜드 2-1. 카라바오컵은 첼시를 승부차기 6-5로 꺾고 다음 라운드 진출."
+      "tag": "감독 발언",
+      "title": "이라올라 \"받을 만한 승리\"",
+      "body": "토트넘전 뒤 이라올라는 이번 승리가 경기 내용상 정당했고 꼭 필요했다고 말했다. 자기 원래 자리가 아닌 곳에서 뛰며 두 골을 넣은 각포에게는 고맙다는 말을 따로 했다. 반다이크에 대해서는 회복이 거의 다 됐다며 헐전 출전을 시도해 보겠다고 했다."
+    },
+    {
+      "tag": "부상·징계",
+      "title": "반다이크 무릎, 아라우호 징계",
+      "body": "반다이크는 국제 A매치 휴식기부터 무릎에 불편감이 있었고, 첼시전 뒤 무릎이 부어 포르투전부터 토트넘전까지 자리를 비웠다. 안필드 리그 경기에 그가 빠진 건 3년여 만이다. 아라우호는 토트넘전 77분 판정 항의로 리그 경고 5장째를 받아 헐 원정에 못 나온다. 토트넘전에서는 소보슬라이가 오른쪽 수비, 아라우호가 센터백을 맡았다. FPL 부상 정보 기준 레오니는 12월 30일, 엔도는 1월 30일 복귀 예상이고 흐라벤베르흐·에키티케·브래들리는 복귀 시점이 정해지지 않았다."
+    },
+    {
+      "tag": "컵 대회",
+      "title": "카라바오컵 4강 상대는 크리스탈 팰리스",
+      "body": "4강은 두 경기로 치른다. 1차전은 1월 14일(목) 안필드, 2차전은 2월 4일(목) 셀허스트 파크. 반대편에서는 에버턴과 맨시티가 맞붙고, 결승은 3월 21일 웸블리다. FA컵은 1월 10일(일) 노팅엄 포리스트 원정 3라운드로 시작한다."
     },
     {
       "tag": "챔피언스리그",
-      "title": "리그 페이즈 4승 1패",
-      "body": "아틀레티코 2-1, LASK 6-3, 비야레알 4-3, 페네르바체 2-3, 브뤼헤 3-0. 구단 공식 사이트(11/26)는 남은 경기에서 최대 승점 3만 더하면 녹아웃 진출이 확정된다고 정리했다. 다음은 12월 9일 포르투 홈 경기."
+      "title": "리그 페이즈 7위 · 남은 두 경기",
+      "body": "6경기 4승 2패(승점 12)로 7위. 8위 안에 들면 16강으로 바로 간다. 남은 경기는 1월 20일(수) 인테르 원정과 1월 28일(목) 랑스 홈. 포르투전 역전패로 여유가 줄어든 만큼 인테르 원정 결과가 중요하다."
     },
     {
-      "tag": "부상·결장",
-      "title": "공격진 공백이 변수",
-      "body": "프리미어리그 공식 판타지(FPL) 부상 정보(12/4 기준)에 따르면 에키티케(아킬레스, 복귀 미정)와 흐라벤베르흐(발, 복귀 미정)가 이탈해 있고, 각포(종아리)는 12월 5일 복귀 예상, 브래들리·레오니(무릎)는 12월 12일 복귀 예상이다. 첼시전은 공격 쪽 로테이션 폭이 좁다."
-    },
-    {
-      "tag": "알아두면 좋은 기록",
-      "title": "안필드 징크스는 진행 중",
-      "body": "스카이스포츠에 따르면 2026년 들어 안필드에서 치른 리그 16경기 중 승리는 6번뿐이다. 이라올라 부임 전부터 이어진 문제라는 점에서, 홈 경기력 회복이 순위 경쟁의 핵심 변수다."
+      "tag": "이적 시장 (소문)",
+      "title": "1월 창, 미드필더 보강설",
+      "body": "여러 매체가 리버풀이 1월에 미드필드와 수비를 우선 보강할 것으로 보고 있고, 가장 자주 이름이 나오는 선수는 모나코의 미드필더 라민 카마라다. 다만 구단이 확인한 영입은 아직 없으니 소문으로만 봐 두자."
     }
   ],
   "fixtures": [
     {
-      "kst": "12/5(토) 21:30",
-      "match": "첼시 vs 리버풀",
-      "comp": "프리미어리그 14R",
-      "venue": "스탬포드 브리지"
+      "kst": "12/27(일) 02:30",
+      "match": "헐 vs 리버풀",
+      "comp": "프리미어리그 17R (박싱데이)",
+      "venue": "MKM 스타디움"
     },
     {
-      "kst": "12/10(목) 05:00",
-      "match": "리버풀 vs 포르투",
-      "comp": "챔피언스리그 리그 페이즈 6차전",
+      "kst": "12/31(목) 05:15",
+      "match": "애스턴 빌라 vs 리버풀",
+      "comp": "프리미어리그 18R",
+      "venue": "빌라 파크"
+    },
+    {
+      "kst": "1/3(일) 00:00",
+      "match": "리버풀 vs 코번트리",
+      "comp": "프리미어리그 19R",
       "venue": "안필드"
     },
     {
-      "kst": "12/13(일) 00:00",
-      "match": "리버풀 vs 리즈",
-      "comp": "프리미어리그",
+      "kst": "1/6(수) 05:15",
+      "match": "선덜랜드 vs 리버풀",
+      "comp": "프리미어리그 20R",
+      "venue": "스타디움 오브 라이트"
+    },
+    {
+      "kst": "1/10(일) 02:15",
+      "match": "노팅엄 포리스트 vs 리버풀",
+      "comp": "FA컵 3라운드",
+      "venue": "시티 그라운드"
+    },
+    {
+      "kst": "1/14(목) 05:00",
+      "match": "리버풀 vs 크리스탈 팰리스",
+      "comp": "카라바오컵 4강 1차전",
       "venue": "안필드"
     },
     {
-      "kst": "12/17(목) 05:00",
-      "match": "리버풀 vs 본머스",
-      "comp": "카라바오컵 8강",
+      "kst": "1/17(일) 00:00",
+      "match": "리버풀 vs 크리스탈 팰리스",
+      "comp": "프리미어리그 21R",
       "venue": "안필드"
     },
     {
-      "kst": "12/20(일) 02:30",
-      "match": "리버풀 vs 토트넘",
-      "comp": "프리미어리그",
-      "venue": "안필드"
+      "kst": "1/20(수) 05:00",
+      "match": "인테르 vs 리버풀",
+      "comp": "챔피언스리그 리그 페이즈 7차전",
+      "venue": "산 시로"
     }
   ],
   "watchPoints": [
-    "결정력: 슈팅 대비 득점 효율. 이삭·바르콜라·비르츠 중 누가 박스 안 '마지막 터치'를 책임지는가.",
-    "측면 크로스 의존도: 선덜랜드전 크로스 40개(정확 8개). 밀집 수비를 상대로 하프스페이스 침투가 늘어나는지 볼 것.",
-    "골키퍼 리스크: 선덜랜드전 동점골 장면처럼 후방 실수가 반복되는지.",
-    "체력: 12월에만 리그·UCL·컵이 몰려 있어 로테이션 폭이 커질 가능성. 이라올라도 경기 후 피로를 직접 언급했다."
+    "헐전 센터백 조합: 아라우호가 빠지고 반다이크가 돌아오지 못하면 고메스·자케 중 누가 나서는지, 소보슬라이를 다시 오른쪽 수비로 쓰는지.",
+    "각포의 상승세: 토트넘전 두 골로 흐름이 좋다. 원래 자리가 아닌 곳에서도 이 생산성이 이어질지.",
+    "이삭의 득점 가뭄: 시즌 전체로는 팀 최다 득점자지만 11/25 브뤼헤전 이후 골이 없다. 감독은 휴식으로 감각이 돌아오길 기대하고 있는데, 연말 리그 4연전에서 다시 터질지.",
+    "25일 동안 8경기: 12/27부터 1/20까지 리그·FA컵·카라바오컵·챔스가 몰려 있다. 컵 대회에서 맥코넬·니오니·무뇨스 같은 선수들에게 얼마나 기회가 가는지.",
+    "경고 관리: 리그 19라운드(1/3 코번트리전)까지 경고 5장이면 1경기 정지라, 4장에 걸린 선수가 있다면 연말 두 경기가 고비다."
   ],
   "howToWatch": "국내에서는 프리미어리그를 쿠팡플레이가 독점 중계(2025-26 시즌부터 6시즌)하고, 2026-27 챔피언스리그는 SPOTV NOW에서 볼 수 있다.",
   "sources": [
     {
-      "title": "Liverpool FC — Andoni Iraola press conference (Sunderland)",
-      "url": "https://www.liverpoolfc.com/news/andoni-iraola-press-conference-sunderland-premier-league"
-    },
-    {
-      "title": "TNT Sports — Liverpool 2-1 Sunderland",
-      "url": "https://www.tntsports.co.uk/football/premier-league/2026-2027/liverpool-sunderland_mtc21883067/live-commentary.shtml"
-    },
-    {
-      "title": "ESPN — Liverpool v Sunderland match stats",
-      "url": "https://www.espn.com/soccer/match/_/gameId/401879219/sunderland-liverpool"
-    },
-    {
-      "title": "ESPN — Liverpool 2026-27 results",
+      "title": "ESPN — Liverpool 2026-27 results (경기 결과·스코어)",
       "url": "https://www.espn.com/soccer/team/results/_/id/364/liverpool"
+    },
+    {
+      "title": "ESPN — Chelsea 3-0 Liverpool",
+      "url": "https://www.espn.com/soccer/match/_/gameId/401879213"
+    },
+    {
+      "title": "ESPN — Liverpool 1-2 FC Porto",
+      "url": "https://www.espn.com/soccer/match/_/gameId/401915369"
+    },
+    {
+      "title": "ESPN — Liverpool 0-0 Leeds",
+      "url": "https://www.espn.com/soccer/match/_/gameId/401878743"
+    },
+    {
+      "title": "ESPN — Liverpool 4-2 Bournemouth (Carabao Cup)",
+      "url": "https://www.espn.com/soccer/match/_/gameId/401932187"
+    },
+    {
+      "title": "ESPN — Liverpool 2-1 Tottenham",
+      "url": "https://www.espn.com/soccer/match/_/gameId/401879200"
+    },
+    {
+      "title": "Liverpool FC — Iraola press conference after Liverpool 2-1 Tottenham",
+      "url": "https://www.liverpoolfc.com/news/andoni-iraola-press-conference-liverpool-2-1-tottenham-hotspur"
+    },
+    {
+      "title": "SI — Iraola offers good news over Van Dijk injury (헐전 복귀 시도)",
+      "url": "https://si.com/soccer/andoni-iraola-finally-offers-good-news-virgil-van-dijk-injury"
+    },
+    {
+      "title": "SI — Van Dijk injury progress (국가대표 휴식기부터 무릎 불편)",
+      "url": "https://www.si.com/soccer/virgil-van-dijk-injury-progress-potential-return-date-for-liverpool-captain"
+    },
+    {
+      "title": "Sports Mole — Iraola on recovering Van Dijk after Spurs win",
+      "url": "https://www.sportsmole.co.uk/football/liverpool/injury-news/news/return-date-iraola-on-recovering-van-dijk-after-reds-beat-spurs-at-anfield_611549.html"
+    },
+    {
+      "title": "AFP via Ahram Online — Van Dijk a doubt for Leeds clash",
+      "url": "https://english.ahram.org.eg/News/585682.aspx"
+    },
+    {
+      "title": "Empire of the Kop — Araujo suspended for Hull",
+      "url": "https://www.empireofthekop.com/2026/12/19/liverpool-suspension-blow-hull-araujo/"
+    },
+    {
+      "title": "Liverpool FC — Barcola and Mac Allister suspended v Leeds",
+      "url": "https://www.liverpoolfc.com/news/bradley-barcola-and-alexis-mac-allister-suspended-for-liverpool-v-leeds"
+    },
+    {
+      "title": "SI — 2026-27 Carabao Cup semifinal draw",
+      "url": "https://www.si.com/soccer/2026-27-carabao-cup-semifinal-draw-liverpool-man-city-everton-crystal-palace-fates"
+    },
+    {
+      "title": "All Football — Iraola backs Isak to end goal drought",
+      "url": "https://m.allfootballapp.com/news/Headline/Iraola-backs-Liverpool-forward-Isak-to-end-goal-drought/6247747"
+    },
+    {
+      "title": "FootballTransfers — Players who could join Liverpool in January",
+      "url": "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/liverpool-january-2027-targets-signings"
+    },
+    {
+      "title": "TEAMtalk — Likeliest Liverpool January signing (Lamine Camara)",
+      "url": "https://www.teamtalk.com/liverpool/likeliest-january-signing-named-lamine-camara-transfer-updates"
     },
     {
       "title": "Fantasy Premier League — 선수 부상 정보 (자동 수집)",
       "url": "https://fantasy.premierleague.com/"
-    },
-    {
-      "title": "Sky Sports — Iraola appointed Liverpool head coach",
-      "url": "https://www.skysports.com/football/news/11669/13550174/andoni-iraola-liverpool-appoint-former-bournemouth-boss"
-    },
-    {
-      "title": "Sky Sports — Liverpool live blog (Anfield record)",
-      "url": "https://www.skysports.com/football/live-blog/13025501/liverpool-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts"
-    },
-    {
-      "title": "Liverpool FC — How it stands: Champions League knockout stages",
-      "url": "https://www.liverpoolfc.com/news/how-it-stands-what-liverpool-need-to-reach-champions-league-knockout-stages"
-    },
-    {
-      "title": "AP via Ahram Online — Barcola joins Liverpool",
-      "url": "https://english.ahram.org.eg/News/575631.aspx"
-    },
-    {
-      "title": "The Hard Tackle — Liverpool summer window 2026 verdict",
-      "url": "https://thehardtackle.com/opinion/liverpool-summer-transfer-window-2026-verdict-tht-opinions/?noamp=mobile"
-    },
-    {
-      "title": "WikiDocs — 2026-27 국내 해외축구 중계 정리",
-      "url": "https://wikidocs.net/blog/@mythos/38383/"
     }
   ]
 }
