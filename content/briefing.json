@@ -1,54 +1,53 @@
 {
   "_note": "Claude가 직접 조사·작성하는 브리핑. 'Claude야 브리핑 업데이트해줘'라고 요청하면 이 파일이 갱신됩니다. 자동 수집 데이터와 달리 사람이 읽기 좋게 정리한 요약본.",
-  "updated": "2026-12-23T12:00:00+09:00",
+  "updated": "2026-12-28T08:19:00+09:00",
   "author": "Claude",
-  "edition": "2026-27 시즌 · 12월 4주차",
-  "headline": "흔들린 12월 초, 토트넘 잡고 숨 돌린 리버풀 — 반다이크 공백 속 박싱데이 헐 원정",
-  "lead": "첼시 0-3, 포르투 1-2, 리즈 0-0으로 3경기 연속 이기지 못했다가 카라바오컵 본머스전(4-2)과 토트넘전(2-1)을 잡고 반등했다. 리그는 16경기 승점 29로 4위, 선두 아스널과는 8점 차. 반다이크의 무릎 상태와 아라우호의 경고 누적 징계 때문에, 박싱데이 헐 원정은 수비진 구성이 가장 큰 변수다.",
+  "edition": "2026-27 시즌 · 12월 5주차",
+  "headline": "박싱데이 헐 원정 1-1, 판정 논란 속 승점 2 놓친 리버풀 — 케르케즈 징계 안고 5위 빌라 원정",
+  "lead": "헐 원정에서 슈팅 21-11, 점유율 68%로 몰아붙였지만 1-1로 끝났다. 맥알리스터가 전반 추가시간 헤더로 앞서갔고, 60분 고메스가 치료 절차로 잠깐 그라운드 밖에 있던 사이 존 이건에게 동점골을 내줬다. 리그 4위(승점 30)는 지켰지만 선두 아스널(38)과는 8점 차이고, 바로 뒤 5위 애스턴 빌라(28)와는 2점 차다. 12월 31일 새벽 빌라 원정은 경고 5장째를 받은 케르케즈 없이 치른다.",
   "cards": [
     {
-      "tag": "순위",
-      "title": "리그 4위 · 선두와 8점 차",
-      "body": "16경기 8승 5무 3패, 승점 29(득실 +7). 아스널(37)이 앞서 달리고 있고 맨시티(31)·브라이튼(30)·리버풀(29)이 2점 안에 붙어 있다. 5위 리즈(27)도 바로 뒤라, 연말 연초 리그 4경기 결과에 따라 순위가 크게 바뀔 수 있다."
-    },
-    {
       "tag": "최근 경기",
-      "title": "12월 2~3주 다섯 경기",
-      "body": "첼시 원정 0-3 패: 60분 바르콜라가 경고 두 장으로 퇴장, 유효 슈팅 2-10으로 밀렸다. 포르투 1-2 패(UCL): 60분 비르츠가 앞서갔지만 80분·89분 연속 실점으로 역전당했다. 리즈 0-0: 슈팅 18-12, 유효 슈팅 7-1로 앞섰지만 골이 없었다. 본머스 4-2 승(카라바오컵 8강): 무뇨스 2골 1도움, 맥코넬 1골 1도움, 니오니 1골로 젊은 선수들이 4강행을 이끌었다. 토트넘 2-1 승: 각포가 37분 선제골, 83분 바르콜라의 크로스를 머리로 받아 결승골을 넣었다."
+      "title": "헐 1-1 리버풀 (12/27 박싱데이)",
+      "body": "반다이크·바르콜라·각포가 빠진 상태에서 고메스와 자케가 센터백, 프림퐁과 케르케즈가 좌우 수비를 맡았고 니오니·맥알리스터·소보슬라이가 중원, 은구모하·이삭·무뇨스가 앞에 섰다. 전반 추가시간 소보슬라이의 코너킥 크로스를 맥알리스터가 가까운 거리에서 머리로 넣었다. 후반 60분 소르바 토머스의 크로스를 존 이건이 마무리해 1-1. 리버풀은 유효 슈팅 7-3으로 앞섰고 헐 골키퍼가 6번을 막아냈다. 비르츠는 벤치에서 시작해 71분 투입됐다. 이 무승부로 헐은 홈 무패 기록을 이어갔다."
     },
     {
       "tag": "감독 발언",
-      "title": "이라올라 \"받을 만한 승리\"",
-      "body": "토트넘전 뒤 이라올라는 이번 승리가 경기 내용상 정당했고 꼭 필요했다고 말했다. 자기 원래 자리가 아닌 곳에서 뛰며 두 골을 넣은 각포에게는 고맙다는 말을 따로 했다. 반다이크에 대해서는 회복이 거의 다 됐다며 헐전 출전을 시도해 보겠다고 했다."
+      "title": "이라올라, 마무리와 판정 모두 아쉬워해",
+      "body": "이라올라는 동점골 전에 이미 두세 골 차로 앞서 있어야 했는데 마무리가 부족했다고 아쉬워했다. 실점 장면에 대해서는 스로인 상황을 더 잘 막았어야 했다면서도, 고메스가 분명히 걷어차였는데 파울은 불리지 않고 오히려 필요 없는 치료 절차 때문에 그가 1분가량 밖에 있어야 했다며 주심의 실수라고 지적했다. 또 지난 한 주 동안 여러 선수가 고열 증세로 앓아 경기 막판 힘이 떨어졌다고 설명했다."
+    },
+    {
+      "tag": "판정 논란",
+      "title": "고메스 '1분 이탈' 사이 실점",
+      "body": "59분 무렵 헐의 매트 크룩스가 고메스를 늦게 걷어찼지만 파울은 불리지 않았다. 대런 잉글랜드 주심이 경기를 멈추면서 고메스는 치료 절차에 따라 잠시 그라운드 밖에 있어야 했다. 리버풀이 10명인 그 사이 60분 동점골이 나왔다. 고메스는 그런 규정이 있는 줄 몰랐다며 그 장면이 결과를 바꿨다고 했다. 82분에는 케르케즈가 페널티 지역 근처에서 넘어졌다가 시뮬레이션 판정으로 경고를 받았는데, 이라올라는 경고는 항소할 수 없다고 말했다."
+    },
+    {
+      "tag": "순위",
+      "title": "리그 4위 · 선두와 8점 차, 5위와 2점 차",
+      "body": "17경기 8승 6무 3패, 승점 30(득실 +7). 아스널(38)이 팰리스와 비기며 승점 1을 보태 격차는 지난주와 같은 8점이다. 맨시티(34)와 브라이튼(33)은 각각 승리해 3~4점 앞서 있고, 다음 상대 빌라(28)는 리즈를 꺾고 5위로 올라와 리버풀을 2점 차로 쫓는다. 그 뒤로 리즈(27)·브렌트퍼드(26)·첼시(26)까지 4점 안에 몰려 있다."
     },
     {
       "tag": "부상·징계",
-      "title": "반다이크 무릎, 아라우호 징계",
-      "body": "반다이크는 국제 A매치 휴식기부터 무릎에 불편감이 있었고, 첼시전 뒤 무릎이 부어 포르투전부터 토트넘전까지 자리를 비웠다. 안필드 리그 경기에 그가 빠진 건 3년여 만이다. 아라우호는 토트넘전 77분 판정 항의로 리그 경고 5장째를 받아 헐 원정에 못 나온다. 토트넘전에서는 소보슬라이가 오른쪽 수비, 아라우호가 센터백을 맡았다. FPL 부상 정보 기준 레오니는 12월 30일, 엔도는 1월 30일 복귀 예상이고 흐라벤베르흐·에키티케·브래들리는 복귀 시점이 정해지지 않았다."
+      "title": "케르케즈 빌라전 결장, 아라우호는 복귀",
+      "body": "케르케즈는 헐전 경고로 리그 경고 5장이 돼 12/31 빌라 원정에 나설 수 없고, 1/3 코번트리전부터 돌아온다. 헐전에서 징계를 채운 아라우호는 빌라전에 다시 뛸 수 있다. 반다이크는 포르투전부터 헐전까지 5경기 연속 빠졌다. 감독은 무릎 반응이 가라앉을 때까지 시간을 더 주겠다며 아직 준비가 안 됐다고 했고, 복귀 시점은 밝히지 않았다. 바르콜라와 각포는 한 명은 몸이 아파서, 다른 한 명은 가벼운 통증으로 헐전에 빠졌고(누가 어느 쪽인지는 밝히지 않음) FPL 기준 둘 다 출전 가능성 75%다. 레오니는 헐전 교체 명단에 들어 복귀를 알렸다(출전은 없음). 엔도는 1월 30일 복귀 예상, 흐라벤베르흐(발)·에키티케(아킬레스)·브래들리(무릎)는 복귀 시점이 정해지지 않았다."
     },
     {
-      "tag": "컵 대회",
-      "title": "카라바오컵 4강 상대는 크리스탈 팰리스",
-      "body": "4강은 두 경기로 치른다. 1차전은 1월 14일(목) 안필드, 2차전은 2월 4일(목) 셀허스트 파크. 반대편에서는 에버턴과 맨시티가 맞붙고, 결승은 3월 21일 웸블리다. FA컵은 1월 10일(일) 노팅엄 포리스트 원정 3라운드로 시작한다."
+      "tag": "골 결정력",
+      "title": "이삭 7경기째 침묵",
+      "body": "이삭은 헐전에서 슈팅 7개, 유효 슈팅 3개를 기록했지만 은구모하의 패스를 받은 결정적인 기회가 골키퍼 정면으로 갔다. 11/25 브뤼헤전 2골 이후 에버턴전부터 헐전까지 출전한 7경기에서 골이 없다. 그래도 리그 7골로 팀 내 리그 최다 득점자다. 이라올라는 큰 기회를 놓친 건 맞지만 전반전 은구모하·소보슬라이·무뇨스와의 연계는 좋았다고 감쌌다."
     },
     {
-      "tag": "챔피언스리그",
-      "title": "리그 페이즈 7위 · 남은 두 경기",
-      "body": "6경기 4승 2패(승점 12)로 7위. 8위 안에 들면 16강으로 바로 간다. 남은 경기는 1월 20일(수) 인테르 원정과 1월 28일(목) 랑스 홈. 포르투전 역전패로 여유가 줄어든 만큼 인테르 원정 결과가 중요하다."
+      "tag": "컵 대회 · 챔피언스리그",
+      "title": "1월에 컵 3개 대회가 몰린다",
+      "body": "FA컵은 1월 10일(일) 노팅엄 포리스트 원정 3라운드로 시작한다. 카라바오컵 4강은 크리스탈 팰리스와 두 경기로, 1차전 1월 14일(목) 안필드, 2차전 2월 4일(목) 셀허스트 파크다. 반대편은 에버턴-맨시티이고 결승은 3월 21일 웸블리. 챔피언스리그는 리그 페이즈 6경기 4승 2패(승점 12)로 7위를 유지하고 있고, 8위 스포르팅·9위 아스널(각 11점)이 1점 차로 붙어 있다. 남은 두 경기는 1월 20일(수) 인테르 원정(13위, 9점)과 1월 28일(목) 랑스 홈(30위, 6점)이다."
     },
     {
       "tag": "이적 시장 (소문)",
-      "title": "1월 창, 미드필더 보강설",
-      "body": "여러 매체가 리버풀이 1월에 미드필드와 수비를 우선 보강할 것으로 보고 있고, 가장 자주 이름이 나오는 선수는 모나코의 미드필더 라민 카마라다. 다만 구단이 확인한 영입은 아직 없으니 소문으로만 봐 두자."
+      "title": "1월 창 앞두고 미드필더·센터백 이름 거론",
+      "body": "이라올라는 12월 중순 카라바오컵 8강을 앞두고 구단이 1월 시장을 준비하고 있다면서도, 당장 급한 불만 끄는 영입은 하지 않겠다고 했다. 보도로 나온 이름은 모나코 미드필더 라민 카마라(스카이스포츠발, 7천만 유로 안팎)와 AC 밀란 센터백 코니 더빈터르(벨기에 언론발 탐색 접촉) 정도다. 구단이 확인한 1월 영입은 아직 없으니 소문으로만 봐 두자."
     }
   ],
   "fixtures": [
-    {
-      "kst": "12/27(일) 02:30",
-      "match": "헐 vs 리버풀",
-      "comp": "프리미어리그 17R (박싱데이)",
-      "venue": "MKM 스타디움"
-    },
     {
       "kst": "12/31(목) 05:15",
       "match": "애스턴 빌라 vs 리버풀",
@@ -90,87 +89,65 @@
       "match": "인테르 vs 리버풀",
       "comp": "챔피언스리그 리그 페이즈 7차전",
       "venue": "산 시로"
+    },
+    {
+      "kst": "1/25(월) 01:30",
+      "match": "맨유 vs 리버풀",
+      "comp": "프리미어리그 22R",
+      "venue": "올드 트래퍼드"
     }
   ],
   "watchPoints": [
-    "헐전 센터백 조합: 아라우호가 빠지고 반다이크가 돌아오지 못하면 고메스·자케 중 누가 나서는지, 소보슬라이를 다시 오른쪽 수비로 쓰는지.",
-    "각포의 상승세: 토트넘전 두 골로 흐름이 좋다. 원래 자리가 아닌 곳에서도 이 생산성이 이어질지.",
-    "이삭의 득점 가뭄: 시즌 전체로는 팀 최다 득점자지만 11/25 브뤼헤전 이후 골이 없다. 감독은 휴식으로 감각이 돌아오길 기대하고 있는데, 연말 리그 4연전에서 다시 터질지.",
-    "25일 동안 8경기: 12/27부터 1/20까지 리그·FA컵·카라바오컵·챔스가 몰려 있다. 컵 대회에서 맥코넬·니오니·무뇨스 같은 선수들에게 얼마나 기회가 가는지.",
-    "경고 관리: 리그 19라운드(1/3 코번트리전)까지 경고 5장이면 1경기 정지라, 4장에 걸린 선수가 있다면 연말 두 경기가 고비다."
+    "빌라전 수비 라인: 케르케즈 자리는 치미카스가 유력해 보인다. 아라우호가 돌아오면 자케와 짝을 이룰지, 헐전에서 버틴 고메스를 계속 쓸지, 반다이크가 명단에라도 들지가 관건.",
+    "바르콜라·각포 복귀 여부: 둘 다 빠진 헐전에서 측면이 은구모하·무뇨스로 채워졌다. 감독 말대로 한 명이라도 빌라전에 돌아오면 공격 선택지가 훨씬 넓어진다.",
+    "이삭의 첫 골은 언제: 기회는 계속 만들고 있어 한 골이면 흐름이 바뀔 수 있다. 4위 경쟁 상대인 빌라 원정이 그 무대가 될지.",
+    "경고 5장 기준 마지막 고비: 리그 19라운드(1/3 코번트리전)까지 경고 5장이면 1경기 정지다. 수집 데이터 기준 바르콜라가 리그 경고 4장이라 빌라·코번트리 두 경기에서 한 장만 더 받아도 징계다.",
+    "고열 증세 여파와 연초 일정: 12/31부터 1/6까지 일주일에 리그 3경기다. 컨디션이 떨어진 선수가 많은 만큼 니오니·쿠마스·맥코널 같은 젊은 선수들이 얼마나 기회를 받을지."
   ],
   "howToWatch": "국내에서는 프리미어리그를 쿠팡플레이가 독점 중계(2025-26 시즌부터 6시즌)하고, 2026-27 챔피언스리그는 SPOTV NOW에서 볼 수 있다.",
   "sources": [
     {
-      "title": "ESPN — Liverpool 2026-27 results (경기 결과·스코어)",
-      "url": "https://www.espn.com/soccer/team/results/_/id/364/liverpool"
+      "title": "ESPN — Hull 1-1 Liverpool (경기 스탯·이벤트)",
+      "url": "https://www.espn.com/soccer/match/_/gameId/401878733"
     },
     {
-      "title": "ESPN — Chelsea 3-0 Liverpool",
-      "url": "https://www.espn.com/soccer/match/_/gameId/401879213"
+      "title": "Liverpool FC — Andoni Iraola press conference: every word after Hull City 1-1 Liverpool",
+      "url": "https://www.liverpoolfc.com/news/andoni-iraola-press-conference-every-word-hull-city-1-1-liverpool"
     },
     {
-      "title": "ESPN — Liverpool 1-2 FC Porto",
-      "url": "https://www.espn.com/soccer/match/_/gameId/401915369"
+      "title": "beIN SPORTS — Gomez baffled by referee decision as Liverpool pay the price in Hull draw",
+      "url": "https://www.beinsports.com/en-us/soccer/premier-league/articles/gomez-baffled-by-referee-decision-as-liverpool-pay-the-price-in-hull-draw-2026-12-26"
     },
     {
-      "title": "ESPN — Liverpool 0-0 Leeds",
-      "url": "https://www.espn.com/soccer/match/_/gameId/401878743"
+      "title": "GOAL — Barcola and Gakpo ruled out of Hull City clash",
+      "url": "https://www.goal.com/en/news/liverpool-boxing-day-blow-bradley-barcola-cody-gakpo-hull-city-clash-andoni-iraola-headache-/blt4f6f8bda5f513e8d"
     },
     {
-      "title": "ESPN — Liverpool 4-2 Bournemouth (Carabao Cup)",
-      "url": "https://www.espn.com/soccer/match/_/gameId/401932187"
+      "title": "Yahoo Sports — Liverpool star already ruled out of Aston Villa clash (Kerkez)",
+      "url": "https://sports.yahoo.com/soccer/articles/liverpool-star-already-ruled-aston-115000481.html"
     },
     {
-      "title": "ESPN — Liverpool 2-1 Tottenham",
-      "url": "https://www.espn.com/soccer/match/_/gameId/401879200"
-    },
-    {
-      "title": "Liverpool FC — Iraola press conference after Liverpool 2-1 Tottenham",
-      "url": "https://www.liverpoolfc.com/news/andoni-iraola-press-conference-liverpool-2-1-tottenham-hotspur"
-    },
-    {
-      "title": "SI — Iraola offers good news over Van Dijk injury (헐전 복귀 시도)",
-      "url": "https://si.com/soccer/andoni-iraola-finally-offers-good-news-virgil-van-dijk-injury"
-    },
-    {
-      "title": "SI — Van Dijk injury progress (국가대표 휴식기부터 무릎 불편)",
-      "url": "https://www.si.com/soccer/virgil-van-dijk-injury-progress-potential-return-date-for-liverpool-captain"
-    },
-    {
-      "title": "Sports Mole — Iraola on recovering Van Dijk after Spurs win",
-      "url": "https://www.sportsmole.co.uk/football/liverpool/injury-news/news/return-date-iraola-on-recovering-van-dijk-after-reds-beat-spurs-at-anfield_611549.html"
-    },
-    {
-      "title": "AFP via Ahram Online — Van Dijk a doubt for Leeds clash",
-      "url": "https://english.ahram.org.eg/News/585682.aspx"
-    },
-    {
-      "title": "Empire of the Kop — Araujo suspended for Hull",
-      "url": "https://www.empireofthekop.com/2026/12/19/liverpool-suspension-blow-hull-araujo/"
-    },
-    {
-      "title": "Liverpool FC — Barcola and Mac Allister suspended v Leeds",
-      "url": "https://www.liverpoolfc.com/news/bradley-barcola-and-alexis-mac-allister-suspended-for-liverpool-v-leeds"
+      "title": "The Stats Zone — Aston Villa vs Liverpool preview (빌라 2-0 리즈)",
+      "url": "https://www.thestatszone.com/aston-villa-vs-liverpool-preview-team-news-prediction-256673"
     },
     {
       "title": "SI — 2026-27 Carabao Cup semifinal draw",
       "url": "https://www.si.com/soccer/2026-27-carabao-cup-semifinal-draw-liverpool-man-city-everton-crystal-palace-fates"
     },
     {
-      "title": "All Football — Iraola backs Isak to end goal drought",
-      "url": "https://m.allfootballapp.com/news/Headline/Iraola-backs-Liverpool-forward-Isak-to-end-goal-drought/6247747"
+      "title": "SoccerNews — Liverpool open for business in January, says Iraola",
+      "url": "https://www.soccernews.com/liverpool-open-for-business-in-january-says-iraola/410145/"
     },
     {
-      "title": "FootballTransfers — Players who could join Liverpool in January",
-      "url": "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/liverpool-january-2027-targets-signings"
+      "title": "TEAMtalk — Liverpool January target Lamine Camara (Sky Sports 보도 인용)",
+      "url": "https://www.teamtalk.com/liverpool/transfer-news-four-signings-2027-lamine-camara-first-january"
     },
     {
-      "title": "TEAMtalk — Likeliest Liverpool January signing (Lamine Camara)",
-      "url": "https://www.teamtalk.com/liverpool/likeliest-january-signing-named-lamine-camara-transfer-updates"
+      "title": "LiveScore — Iraola confirms January plan after €40m De Winter talks",
+      "url": "https://www.livescore.com/en/news/football/premier-league/iraola-confirms-liverpools-january-transfer-plan-after-40m-talks-footballtransfers/"
     },
     {
-      "title": "Fantasy Premier League — 선수 부상 정보 (자동 수집)",
+      "title": "Fantasy Premier League — 선수 부상·징계 정보 (자동 수집)",
       "url": "https://fantasy.premierleague.com/"
     }
   ]
